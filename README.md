@@ -1,1 +1,28 @@
-# germ-warfare
+# Germ Warfare
+
+A top-down, vertically scrolling twin-stick shooter set inside the human body.
+
+**Play it: https://jmml.github.io/germ-warfare/**
+
+Fight up through the skin, lungs and gut as an immune cell, clearing swarms of
+bacteria, elite strains and boss colonies. A roguelite with an Immunopedia of
+immunology facts. A game, not medical advice.
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move | WASD | Left stick | Left thumb |
+| Aim and fire | Hold mouse button, or arrow keys | Right stick | Right thumb |
+| Dash | Shift | LB or LT | DASH button |
+| Special | Space or right-click | A | Special button |
+| Antibiotic | E | X | ABX button |
+| Pause | P or Esc | Start | II button |
+
+## Development
+
+The whole game is `index.html`: canvas and plain JavaScript, with no build step.
+Open it in a browser to play locally. GitHub Pages serves it from the root of
+`main`.
+
+Text in the game and the documentation is in British English.
