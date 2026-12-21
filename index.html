@@ -462,7 +462,7 @@ function hbar(x,y,w,h,v,col,label,flash){T.fillStyle='#120a1c';T.fillRect(x,y,w,
 
 /* ---------- draw: play ---------- */
 function drawWorld(){const P2=ART.PX,cx=Math.round(CAM.x*P2)/P2,cy=Math.round(CAM.y*P2)/P2;T.fillStyle=LV.wallCol;T.fillRect(0,0,W,H);
- const sx=Math.max(0,cx),sy=Math.max(0,cy),sw=Math.min(WW,cx+W)-sx,sh=Math.min(LV.len,cy+H)-sy;if(sw>0&&sh>0)T.drawImage(LV.img,sx*LV.px,sy*LV.px,sw*LV.px,sh*LV.px,sx-cx,sy-cy,sw,sh);
+ const sx=Math.max(0,cx),sy=Math.max(0,cy),sw=Math.min(WW,cx+W)-sx,sh=Math.min(LV.len,cy+H)-sy;if(sw>0&&sh>0)T.drawImage(LV.img,sx*LV.px,sy*LV.px,sw*LV.px,sh*LV.px,sx-cx,sy-cy,sw,sh);ART.depth(T,W,H,CAM.x,CAM.y,org().song,tNow);
  T.save();T.translate(-cx,-cy);const c=T;
  if(!LV.boss&&cy<LV.exitY+60){const g=c.createLinearGradient(0,0,0,LV.exitY+30);g.addColorStop(0,'rgba(62,224,208,.55)');g.addColorStop(1,'rgba(62,224,208,0)');c.fillStyle=g;c.fillRect(0,0,WW,LV.exitY+30);const mx=(Lx(20)+Rx(20))/2;txt(c,'DEEPER',mx,14+Math.sin(tNow*4)*2,'#0f5f58','center',F16,'rgba(255,255,255,.6)')}
  for(const n of NETS){const al=Math.min(1,n.life/1.5);c.strokeStyle='rgba(70,150,240,'+(.7*al)+')';c.lineWidth=.7;c.beginPath();for(let i=0;i<18;i++){const a1=(n.seed+i*2.39)%TAU,a2=(n.seed*1.7+i*1.31)%TAU,r1=n.r*((i*.37)%1),r2=n.r*((i*.61+.3)%1);c.moveTo(n.x+Math.cos(a1)*r1,n.y+Math.sin(a1)*r1);c.lineTo(n.x+Math.cos(a2)*r2,n.y+Math.sin(a2)*r2)}c.stroke();circ(c,n.x,n.y,n.r,'rgba(140,200,255,'+(.14*al)+')','rgba(70,150,240,'+(.5*al)+')',.7)}
@@ -524,7 +524,7 @@ function drawTouch(){if(!touchMode.on)return;const sy=H-46,rs=Object.values(stic
  if(R.abx>0){HIT.push({x:bx-18,y:by-92,w:36,h:22,fn:()=>edge.KeyE=1});panel(bx-18,by-92,36,22,'#fff7b0','#a8611a');txt(T,'ABX '+R.abx,bx,by-85,'#5a3000','center',FB)}}
 
 /* ---------- draw: menus ---------- */
-function menuBG(k){if(!TILES[k].pat)TILES[k].pat=tilePat(T,TILES[k].open);T.save();T.translate(0,Math.floor(tNow*10)%128);T.fillStyle=TILES[k].pat;T.fillRect(0,-128,W,H+128);T.restore();
+function menuBG(k){if(!TILES[k].pat)TILES[k].pat=tilePat(T,TILES[k].open);T.save();T.translate(0,Math.floor(tNow*10)%128);T.fillStyle=TILES[k].pat;T.imageSmoothingEnabled=true;T.fillRect(0,-128,W,H+128);T.restore();
  if(!demo.length)for(let i=0;i<22;i++)demo.push({x:rnd(W),y:rnd(H),a:rnd(TAU),pts:cluster(ri(3,5),3.1),kind:'staph',K:KD.staph,t:0,ops:0,hit:0});
  for(const d of demo){d.y+=.25;d.x+=Math.sin(tNow+d.a)*.1;if(d.y>H+6){d.y=-6;d.x=rnd(W)}drEnemy(T,d)}
  const nx=W/2+Math.sin(tNow*.5)*W*.3,ny=H*.6+Math.sin(tNow*.8)*H*.2;drNeut(T,nx,ny,9,tNow,Math.atan2(Math.cos(tNow*.8)*H*.16,Math.cos(tNow*.5)*W*.15),false);T.drawImage(VIG,0,0)}
@@ -612,7 +612,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;mus
  if(S!=='play')drawBanner();T.restore();requestAnimationFrame(frame)}
 /* canvas pixels per unit (ART.PX) is chosen so each canvas pixel covers a whole number of screen pixels */
 function fit(){const vw=innerWidth,vh=innerHeight,dpr=devicePixelRatio||1;let s=Math.max(1.5,Math.min(vw/300,vh/240));s=Math.floor(s*2)/2;if(vw/s>480)s=vw/480;W=Math.ceil(vw/s);H=Math.ceil(vh/s);SC=s;
- const u=s*dpr,m=Math.max(1,Math.floor(u/2+.01)),px=u/m;if(px!==ART.PX||!TILES.skin){ART.setPx(px);makeTiles()}
+ const u=s*dpr,m=Math.max(1,Math.floor(u/2+.05)),px=u/m;if(px!==ART.PX||!TILES.skin){ART.setPx(px);makeTiles()}
  CV.width=Math.ceil(W*px);CV.height=Math.ceil(H*px);CV.style.width=(CV.width*m/dpr)+'px';CV.style.height=(CV.height*m/dpr)+'px';makeVig();for(const k in TILES)TILES[k].pat=null}
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
 fit();
