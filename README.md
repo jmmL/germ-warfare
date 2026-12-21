@@ -21,7 +21,8 @@ immunology facts. A game, not medical advice.
 
 ## Development
 
-The whole game is `index.html`: canvas and plain JavaScript, with no build step.
+The game is `index.html`, with its pixel art in `art.js`: canvas and plain
+JavaScript, with no build step.
 Open it in a browser to play locally. GitHub Pages serves it from the root of
 `main`.
 
