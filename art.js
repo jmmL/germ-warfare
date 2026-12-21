@@ -1,0 +1,137 @@
+/* Germ Warfare art: hard-edged pixel sprites, baked on first use and cached.
+   Nothing here is anti-aliased or blurred. Sizes are in game units; each unit is PX art pixels (about 2 or 3, set to suit the screen). */
+const ART=(()=>{
+const TAU=Math.PI*2,DIRS=16,WHITE='#ffffff';
+let PX=2;
+const cache=new Map(),cols={};
+const rgba=h=>cols[h]!==undefined?cols[h]:(cols[h]=((255<<24)|(parseInt(h.slice(5,7),16)<<16)|(parseInt(h.slice(3,5),16)<<8)|parseInt(h.slice(1,3),16))>>>0);
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+const setPx=v=>{if(v!==PX){PX=v;cache.clear()}};
+
+/* ---------- rasteriser ---------- */
+class Pix{
+ constructor(uw,uh,flash){this.w=Math.ceil(uw*PX/2)*2;this.h=Math.ceil(uh*PX/2)*2;this.uw=this.w/PX;this.uh=this.h/PX;this.flash=flash;this.img=new ImageData(this.w,this.h);this.d=new Uint32Array(this.img.data.buffer)}
+ /* test(dx,dy,pad) returns how deep a point is (0 centre, 1 edge) or >1 outside */
+ fill(x,y,ext,test,o){const pad=o.line?1/PX:0;if(o.line)this.scan(x,y,ext+pad,(dx,dy)=>test(dx,dy,pad)<=1?o.line:null);
+  this.scan(x,y,ext,(dx,dy)=>{const q=test(dx,dy,0);if(q>1)return null;if(this.flash)return WHITE;
+   const lit=-(dx*.55+dy*.83)/ext;if(o.shade&&q>.42&&lit<-.2)return o.shade;if(o.light&&q>.12&&q<.62&&lit>.3)return o.light;return o.fill})}
+ scan(x,y,ext,f){const cx=this.w/2+x*PX,cy=this.h/2+y*PX,e=ext*PX+1;
+  for(let j=Math.max(0,Math.floor(cy-e));j<Math.min(this.h,cy+e);j++)for(let i=Math.max(0,Math.floor(cx-e));i<Math.min(this.w,cx+e);i++){const c=f((i+.5-cx)/PX,(j+.5-cy)/PX);if(c)this.d[j*this.w+i]=rgba(c)}}
+ ell(x,y,rx,ry,a,o){const ca=Math.cos(a),sa=Math.sin(a);this.fill(x,y,Math.max(rx,ry),(dx,dy,p)=>{const u=dx*ca+dy*sa,v=dy*ca-dx*sa;return(u/(rx+p))**2+(v/(ry+p))**2},o)}
+ disc(x,y,r,o){this.ell(x,y,r,r,0,o)}
+ capsule(x,y,half,r,a,o){const ca=Math.cos(a),sa=Math.sin(a);this.fill(x,y,half+r,(dx,dy,p)=>{const u=dx*ca+dy*sa,v=dy*ca-dx*sa,e=Math.max(0,Math.abs(u)-half);return(e*e+v*v)/((r+p)*(r+p))},o)}
+ blob(x,y,r,rad,o){this.fill(x,y,r*1.6,(dx,dy,p)=>{const R=rad(Math.atan2(dy,dx))+p;return(dx*dx+dy*dy)/(R*R)},o)}
+ ring(x,y,r,th,col){this.scan(x,y,r+th,(dx,dy)=>Math.abs(Math.hypot(dx,dy)-r)<=th/2?col:null)}
+ line(x1,y1,x2,y2,w,col){const vx=x2-x1,vy=y2-y1,l=vx*vx+vy*vy||1,mx=(x1+x2)/2,my=(y1+y2)/2,h=Math.max(w/2,.36);
+  this.scan(mx,my,Math.sqrt(l)/2+w,(dx,dy)=>{const px=dx+mx-x1,py=dy+my-y1,t=Math.max(0,Math.min(1,(px*vx+py*vy)/l));return(px-vx*t)**2+(py-vy*t)**2<=h*h?col:null})}
+ done(){const c=canvas(this.w,this.h);c.getContext('2d').putImageData(this.img,0,0);c.uw=this.uw;c.uh=this.uh;return c}
+}
+function bake(key,uw,uh,flash,draw){let im=cache.get(key);if(!im){const p=new Pix(uw,uh,flash);draw(p);im=p.done();cache.set(key,im)}return im}
+const snap=v=>Math.round(v*PX)/PX;
+const put=(c,im,x,y)=>c.drawImage(im,snap(x-im.uw/2),snap(y-im.uh/2),im.uw,im.uh);
+const dirOf=a=>((Math.round(a/TAU*DIRS)%DIRS)+DIRS)%DIRS;
+const angOf=d=>d/DIRS*TAU;
+const frameOf=(t,rate,n)=>((Math.floor(t*rate)%n)+n)%n;
+function rng(seed){let s=seed*9301+49297;return()=>(s=(s*16807)%2147483647)/2147483647}
+
+/* ---------- your cells ---------- */
+const SKIN={
+ neut:{fill:'#ffe0f0',shade:'#f0a9d0',light:'#ffffff',line:'#6d1259',amp:.12,n:5,seed:1,bias:.3},
+ ally:{fill:'#f3d3e6',shade:'#d597bd',light:'#fff0f8',line:'#7d3a68',amp:.12,n:5,seed:1,bias:.3},
+ mac:{fill:'#ddcdf5',shade:'#ab8ed6',light:'#f8f3ff',line:'#35145f',amp:.2,n:4,seed:3,bias:.36},
+ lym:{fill:'#aed4ff',shade:'#6f9ee0',light:'#e6f3ff',line:'#122c6b',amp:.07,n:3,seed:5,bias:.25},
+ plasma:{fill:'#8585e6',shade:'#5555b8',light:'#b9b9ff',line:'#17175a'}};
+function cell(c,type,x,y,r,t,dir,fl,ally){const d=dirOf(dir),f=frameOf(t,6,4),kind=ally&&type==='neut'?'ally':type,rr=Math.round(r*2)/2;
+ const im=bake(['c',kind,rr,d,f,fl?1:0].join(),rr*3.4,rr*3.4,fl,p=>drawCell(p,type,SKIN[kind],rr,angOf(d),f/4*TAU,fl));put(c,im,x,y)}
+function drawCell(p,type,k,r,a,ph,fl){const ca=Math.cos(a),sa=Math.sin(a),at=(u,v)=>[(u*ca-v*sa)*r,(u*sa+v*ca)*r],ink=col=>fl?'#ffd6ea':col;
+ if(type==='plasma'){p.ell(0,0,r*1.22,r*.94,a,k);p.disc(...at(0,0),r*.32,{fill:ink('#d6d6ff')});const n=at(-.5,0);p.disc(...n,r*.52,{fill:ink('#3a2180'),line:'#17084a'});
+  for(let i=0;i<6;i++){const q=i/6*TAU+a;p.disc(n[0]+Math.cos(q)*r*.3,n[1]+Math.sin(q)*r*.3,Math.max(.5,r*.1),{fill:ink('#a48cf0')})}p.disc(...n,Math.max(.5,r*.1),{fill:ink('#a48cf0')});return}
+ p.blob(0,0,r,q=>r*(1+k.amp*.6*Math.sin(k.n*q+ph+k.seed)+k.amp*.4*Math.sin((k.n+2)*q-ph+k.seed*2)+k.bias*Math.max(0,Math.cos(q-a))**2),k);
+ if(type==='neut'){for(let i=0;i<7;i++){const q=i*.95+ph/4;p.disc(Math.cos(q)*r*.68,Math.sin(q)*r*.68,.5,{fill:ink('#e06cb4')})}
+  const L=[[-.44,.16,.25],[-.06,-.3,.29],[.4,.02,.27],[.12,.38,.22]].map(([u,v,s])=>[...at(u,v),s*r]);
+  /* one joined, blue-grey nucleus, so it never reads as a clump of germs */
+  const join=(w,col)=>{for(let i=1;i<L.length;i++)p.line(L[i-1][0],L[i-1][1],L[i][0],L[i][1],w,col)},w=Math.max(1.2,r*.24);
+  join(w+1,'#2b2a6e');for(const[u,v,s]of L)p.disc(u,v,s+.5,{fill:'#2b2a6e'});join(w,ink('#6c70c9'));for(const[u,v,s]of L)p.disc(u,v,s,{fill:ink('#6c70c9'),light:ink('#a9adf0')})}
+ else if(type==='mac'){for(const[u,v,s]of[[.45,-.4,.19],[-.46,.42,.17],[.5,.36,.11]]){p.disc(...at(u,v),r*s,{fill:ink('#ffffff'),line:'#7b5bb5'});}
+  p.disc(...at(-.46,.42),r*.07,{fill:ink('#6a2fb0')});p.ell(...at(-.1,-.02),r*.44,r*.33,a-.4,{fill:ink('#6b3fb0'),shade:ink('#4d2788'),light:ink('#8f62d4'),line:'#2a0f52'});p.disc(...at(.12,-.16),r*.16,{fill:ink(k.fill)})}
+ else{const n=at(-.14,0);p.disc(...n,r*.72,{fill:ink('#38228a'),shade:ink('#261466'),light:ink('#6b4fc4'),line:'#150846'})}}
+
+/* ---------- germs ---------- */
+const COC={fill:'#7b2fd0',shade:'#521a96',light:'#c088ff',line:'#1a0536'};
+const DIP={fill:'#6d35c8',shade:'#471d92',light:'#b58cff',line:'#1a0536'};
+const ROD={fill:'#e01f68',shade:'#a10d46',light:'#ff7fae',line:'#3a0219'};
+function clusterPts(n,s,seed){const rnd=rng(seed+1),p=[[0,0]];let guard=0;while(p.length<n&&guard++<500){const b=p[Math.floor(rnd()*p.length)],a=rnd()*TAU,q=[b[0]+Math.cos(a)*s,b[1]+Math.sin(a)*s];if(p.every(o=>(o[0]-q[0])**2+(o[1]-q[1])**2>s*s*.8))p.push(q)}
+ const mx=p.reduce((t,a)=>t+a[0],0)/p.length,my=p.reduce((t,a)=>t+a[1],0)/p.length;return p.map(o=>[o[0]-mx,o[1]-my])}
+function flagella(p,n,x0,dx,off,len,step,amp,ph,col){for(let i=0;i<n;i++){const sx=x0+i*dx,sy=i%2?off:-off,dy=i%2?1:-1;let px=sx,py=sy;for(let j=1;j<=len;j++){const nx=sx-j*step,ny=sy+dy*j*step*.75+Math.sin(ph+j*1.3+i)*amp;p.line(px,py,nx,ny,.5,col);px=nx;py=ny}}}
+/* rotate a sprite's local x/y */
+const turn=(a,u,v)=>[u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)];
+function rotated(p,a){const line=p.line.bind(p);p.line=(x1,y1,x2,y2,w,col)=>line(...turn(a,x1,y1),...turn(a,x2,y2),w,col);return p}
+function capsuleBody(p,r,ops,hf,fl){if(ops){p.disc(0,0,r,{fill:'#ffe680',line:'#a87400'});p.ring(0,0,r-.9,.5,'#fff6c2')}
+ else{const th=hf>.66?1.5:hf>.33?1:.5;p.disc(0,0,r,{fill:fl?WHITE:'#f4efff',line:'#5d4596'});p.ring(0,0,r-th/2-.1,th,fl?WHITE:'#b9a6e8')}}
+
+function germ(c,e){const k=e.kind,x=e.x,y=e.y,fl=e.hit>(e.K.elite||e.K.boss?.045:0); /* big germs blink, so steady fire doesn't keep them white */
+ if(e.v===undefined)e.v=Math.floor(Math.random()*6);
+ if(e.res)put(c,bake('res'+e.r,e.r*2+9,e.r*2+9,0,p=>p.ring(0,0,e.r+3.4,1,'#f0142a')),x,y);
+ let im;
+ if(k==='staph'||k==='staphT'||k==='staphC'){const f=k==='staphC'?frameOf(e.t,4,4):0;
+  if(k==='staphT')put(c,bake('halo',18,18,0,p=>{p.ring(0,0,7,1,'#ff5566');p.ring(0,0,5.8,.5,'#ffb0b8')}),x,y);
+  im=bake(['s',k,e.v,f,fl?1:0].join(),18,18,fl,p=>{const pts=clusterPts(3+e.v%3,3.2,e.v);if(k==='staphC')for(let i=0;i<3;i++){const a=f*.5+i*2.1;p.line(Math.cos(a)*7,Math.sin(a)*7,Math.cos(a+2.4)*7,Math.sin(a+2.4)*7,.5,'#d0245c')}
+   for(const[u,v]of pts)p.disc(u,v,2.3,COC)})}
+ else if(k==='pneumo'||k==='pneumoL'){const d=dirOf(e.a)%8,ops=e.ops>0,hf=Math.max(0,Math.min(1,e.hp/(e.max||1))),b=hf>.66?2:hf>.33?1:0;
+  im=bake(['p',k,d,b,ops?1:0,fl?1:0].join(),15,15,fl,p=>{const a=angOf(d);capsuleBody(p,6,ops,(b+.5)/3,fl);for(const s of[-1,1])p.ell(...turn(a,s*2.1,0),2.3,1.8,a,DIP);if(k==='pneumoL')p.disc(0,0,1,{fill:'#d8ff3a',line:'#2f4a00'})})}
+ else if(k==='cdiff'){const d=dirOf(e.a),f=frameOf(e.t,12,3),sp=e.sporT<3?1:0;
+  im=bake(['d',d,f,sp,fl?1:0].join(),26,26,fl,p=>{const a=angOf(d);flagella(rotated(p,a),4,-5,3.3,2.2,4,1.7,1,f/3*TAU,'#a0245a');p.capsule(0,0,3.6,2.4,a,ROD);if(sp)p.ell(...turn(a,3,0),1.9,1.5,a,{fill:'#3fd08f',line:'#0b4a30'})})}
+ else if(k==='spore'){const d=dirOf(e.a)%8;im=bake('sp'+d+(fl?'f':''),11,11,fl,p=>{const a=angOf(d);p.ell(0,0,3.8,3,a,{fill:'#8fa398',shade:'#5f7268',light:'#c6d6cd',line:'#10261b'});p.ell(0,0,2.3,1.7,a,{fill:'#2fbf82',light:'#b9ffdd',line:'#0d5a39'})});
+  if(e.gm){c.strokeStyle='#0d8a57';c.lineWidth=1;c.beginPath();c.arc(x,y,6,-Math.PI/2,-Math.PI/2+TAU*Math.max(0,Math.min(1,1-e.germ/e.gm)));c.stroke()}}
+ else if(k==='comm'){const d=dirOf(e.a)%8,ct=e.ctype;im=bake(['m',ct,d].join(),13,13,0,p=>{const a=angOf(d),o={fill:'#ffd2b0',shade:'#f0ab85',light:'#ffeadb',line:'#c7825c'};
+   if(ct===0)p.capsule(0,0,2,1.8,a,o);else if(ct===1)for(let i=-1;i<=1;i++)p.disc(...turn(a,i*2.6,0),1.5,o);else for(let i=0;i<4;i++)p.disc(...turn(a,(i-1.5)*1.9,i===1||i===2?-1:.6),1.4,o)})}
+ else if(k==='abscess'){const f=frameOf(e.t,5,6),r=e.r;im=bake(['ab',f,fl?1:0].join(),r*2.6,r*2.6,fl,p=>{const ph=f/6*TAU;
+   p.blob(0,0,r,q=>r*(1+.05*Math.sin(5*q+ph+7)+.035*Math.sin(7*q-ph)),{fill:'#f6e2ae',shade:'#d9b56c',light:'#fff6d8',line:'#4d1160'});p.ring(0,0,r-2,1,'#9a4a9e');
+   for(const[u,v]of clusterPts(26,3.4,11))if(Math.hypot(u,v)<r-4)p.disc(u,v,2,COC);p.disc(0,0,4,{fill:'#fffbe0',line:'#b08a2a'})})}
+ else if(k==='pboss'){const d=dirOf(e.a),ops=e.ops>0;im=bake(['pb',d,ops?1:0,fl?1:0].join(),52,52,fl,p=>{const a=angOf(d);capsuleBody(p,23,ops,1,fl);p.ring(0,0,19.5,.5,ops?'#d9a800':'#8f76c8');
+   for(const s of[-1,1])p.ell(...turn(a,s*8,0),9,6.6,a,DIP);for(const[u,v,s]of[[-10,0,1.8],[6,1,1.4],[11,-2,1]])p.disc(...turn(a,u,v),s,{fill:'#d8ff3a',line:'#2f4a00'})})}
+ else if(k==='cboss'){const d=dirOf(e.a),f=frameOf(e.t,9,3),inv=e.inv>0;im=bake(['cb',d,f,inv?1:0,fl?1:0].join(),74,74,fl,p=>{const a=angOf(d);flagella(rotated(p,a),7,-16,5,6,6,2.8,2,f/3*TAU,'#a0245a');
+   p.capsule(0,0,12,7,a,inv?{fill:'#3fd08f',shade:'#1f8a5c',light:'#b9ffdd',line:'#06301f'}:ROD);p.ell(...turn(a,10,0),4,3.5,a,{fill:'#3fd08f',light:'#b9ffdd',line:'#0b4a30'});for(const[u,v]of[[-9,-2],[-3,3],[1,-3]])p.disc(...turn(a,u,v),1.2,{fill:inv?'#b9ffdd':'#ff9ac0'})})}
+ else if(k==='mrsa'){const d=dirOf(e.a);put(c,bake('mrsar',32,32,0,p=>{p.ring(0,0,13.5,1.5,'#f0142a');p.ring(0,0,15,.5,'#ff8a94')}),x,y);
+  im=bake(['mr',d,fl?1:0].join(),30,30,fl,p=>{const a=angOf(d);for(const[u,v]of clusterPts(13,4.6,3)){const q=turn(a,u,v);p.disc(q[0]*.95,q[1]*.95,3,{fill:'#6a1fb8',shade:'#43107c',light:'#b27cf5',line:'#1a0536'})}})}
+ else if(k==='ser3'){const d=dirOf(e.a)%8,ops=e.ops>0,b=Math.max(0,Math.min(2,Math.floor(e.hp/e.max*3)));im=bake(['s3',d,b,ops?1:0,fl?1:0].join(),34,34,fl,p=>{const a=angOf(d);capsuleBody(p,15,ops,(b+.5)/3,fl);for(const s of[-1,1])p.ell(...turn(a,s*4.6,0),5,3.8,a,DIP);p.disc(0,0,1.7,{fill:'#d8ff3a',line:'#2f4a00'})})}
+ else if(k==='r027'){const d=dirOf(e.a),f=frameOf(e.t,12,3);im=bake(['r0',d,f,fl?1:0].join(),48,48,fl,p=>{const a=angOf(d);flagella(rotated(p,a),6,-11,4.4,4.5,5,2.3,1.4,f/3*TAU,'#8a1446');
+   p.capsule(0,0,8,5,a,{fill:'#b01050',shade:'#720833',light:'#f0508c',line:'#2a0112'});for(const s of[-1,1])p.disc(...turn(a,s*8.5,0),1.9,{fill:'#ffa024',line:'#4a2000'})})}
+ else return false;
+ put(c,im,x,y);return true}
+
+/* ---------- shots and pickups ---------- */
+function bullet(c,b){let im;
+ if(b.type==='gran'){if(b.ally)im=bake('al',5,5,0,p=>p.disc(0,0,1.4,{fill:'#ff86d0',line:'#4a0d35'}));
+  else{const d=dirOf(Math.atan2(b.vy,b.vx));im=bake('g'+d,11,11,0,p=>{const a=angOf(d);p.capsule(0,0,1.8,1.5,a,{fill:'#ff1fae',line:'#35041f'});p.capsule(...turn(a,.8,0),.8,.6,a,{fill:'#ffffff'})})}}
+ else if(b.type==='lyso'){const r=b.r;im=bake('ly'+r,r*2+5,r*2+5,0,p=>{p.disc(0,0,r+.6,{fill:'#ffa41f',shade:'#d96e00',line:'#3d1d00'});p.disc(-.5,-.7,r*.42,{fill:'#fff3c4'})})}
+ else if(b.type==='ab'){const d=dirOf(Math.atan2(b.vy,b.vx));im=bake('ab'+d,11,11,0,p=>{const a=angOf(d);for(const[w,col]of[[2.2,'#4a3200'],[1,'#ffe23c']]){const L=(u,v,u2,v2)=>p.line(...turn(a,u,v),...turn(a,u2,v2),w,col);L(-3.2,0,0,0);L(0,0,2.8,-2.6);L(0,0,2.8,2.6)}})}
+ else if(b.type==='cyto')im=bake('cy',11,11,0,p=>{p.ring(0,0,3,2.4,'#04453f');p.ring(0,0,3,1.2,'#2ff0d8');p.disc(0,0,.8,{fill:'#d8fffa'})});
+ else return false;
+ put(c,im,b.x,b.y);return true}
+const TOXIN={lk:['#ff2740','#3d0006','#ffd0d4'],tox:['#ff9000','#3d1a00','#ffe9bd'],puff:['#b6e614','#223800','#f2ffc0']};
+function enemyShot(c,b){const k=TOXIN[b.type]||TOXIN.puff,r=Math.round(b.r*2)/2;
+ put(c,bake(['eb',b.type,r].join(),r*2+5,r*2+5,0,p=>{p.disc(0,0,r+1,{fill:k[0],line:k[1]});p.disc(0,0,r*.55,{fill:k[2]});p.disc(0,0,.6,{fill:WHITE})}),b.x,b.y)}
+/* a ring under the cell you control, so you can find yourself in a crowd */
+function marker(c,x,y,r){const rr=Math.round(r*2)/2;put(c,bake('me'+rr,rr*2.6+9,rr*2.6+9,0,p=>{const q=rr*1.3+1.5;p.ring(0,0,q,2,'#063a3a');p.ring(0,0,q,1,'#2ff0d8')}),x,y)}
+function antigen(c,x,y){put(c,bake('ag',10,10,0,p=>{const o=(dx,dy,pad)=>(Math.abs(dx)+Math.abs(dy))/(3+pad*1.4);p.fill(0,0,3,o,{fill:'#35bdff',shade:'#1670c4',light:'#d6f4ff',line:'#06274a'})}),x,y)}
+function orb(c,x,y,r){const rr=Math.round(r*2)/2;put(c,bake('orb'+rr,rr*2+4,rr*2+4,0,p=>p.disc(0,0,rr,{fill:'#ffd23f',shade:'#e8a400',light:'#fff2a8',line:'#5a3d00'})),x,y)}
+
+/* ---------- tissue tiles: a sheet of cells, seamless, 128 units square ---------- */
+function tile(L,organ,wall){const S=Math.round(128*PX),k=S/256,n=wall?8:5,g=S/n,rnd=rng(organ.length*31+wall*7+3),img=new ImageData(S,S),d=new Uint32Array(img.data.buffer),seeds=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)seeds.push({x:(i+.2+rnd()*.6)*g,y:(j+.2+rnd()*.6)*g,t:rnd(),nx:(rnd()-.5)*g*.25,ny:(rnd()-.5)*g*.25,nr:g*(wall?.17+rnd()*.07:.09+rnd()*.04),nuc:rnd()<(wall?.85:.35)});
+ const base=wall?L.wall:L.open,alt=wall?L.ws[1]:L.os[1],mem=wall?L.wfib:L.fib,nuc=wall?L.nuc:L.os[2]||L.fib;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const gi=Math.floor(x/g),gj=Math.floor(y/g);let d1=1e9,d2=1e9,s1=null,ox=0,oy=0;
+  for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const i=(gi+u+n)%n,j=(gj+v+n)%n,s=seeds[j*n+i],dx=x-(s.x+(gi+u-i)*g),dy=y-(s.y+(gj+v-j)*g),q=Math.hypot(dx,dy);if(q<d1){d2=d1;d1=q;s1=s;ox=dx;oy=dy}else if(q<d2)d2=q}
+  let col=s1.t<.3?alt:base;
+  if(d2-d1<(wall?3:2)*k)col=mem;
+  else if(wall&&d2-d1<6*k&&ox+oy<0)col=L.ws[2]||L.ws[1];
+  else if(s1.nuc){const q=Math.hypot(ox-s1.nx,(oy-s1.ny)*1.35);if(q<s1.nr)col=nuc}
+  d[y*S+x]=rgba(col)}
+ const spot=(cx,cy,rx,ry,col)=>{rx*=k;ry*=k;for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)d[((y+S)%S)*S+(x+S)%S]=rgba(col)};
+ if(wall&&organ==='gut')for(let i=0;i<4;i++){const cx=rnd()*S,cy=rnd()*S;spot(cx,cy,26,26,L.wfib);spot(cx,cy,23,23,'#f2c9ba');for(let j=0;j<8;j++){const a=j/8*TAU;spot(cx+Math.cos(a)*17*k,cy+Math.sin(a)*17*k,4,4,L.nuc)}spot(cx,cy,8,8,'#fbf1ec')}
+ if(wall&&organ==='lung')for(let i=0;i<10;i++){const cx=rnd()*S,cy=rnd()*S;spot(cx,cy,7,5,'#8e2438');spot(cx,cy,5.5,3.6,'#e05a6e');spot(cx,cy,2,1.2,'#b83a50')}
+ const c=canvas(S,S);c.getContext('2d').putImageData(img,0,0);return c}
+
+return{get PX(){return PX},setPx,cell,germ,bullet,enemyShot,antigen,orb,marker,tile,canvas}})();
