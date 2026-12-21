@@ -317,7 +317,7 @@ function kill(e,cause){if(e.dead)return;e.dead=1;R.kills++;R.inf+=.05;sfx('kill'
  onKill(e,cause);
  if(e.K.lys&&cause!=='eat')cloud(e.x,e.y,1);
  const nag=e.K.boss?10:Math.random()<.13?1:0;for(let i=0;i<nag;i++)PK.push({x:e.x+rnd(-4,4),y:e.y+rnd(-4,4),type:'ag',life:12,t:0,vx:rnd(-20,20),vy:rnd(-20,20)});
- if(e.K.elite){shake=8;sfx('boom');R.score+=290*mult();if(room){dropMut(e);shake=14;ring(e.x,e.y,'#fff',6,160,.7)}ftxt(e.x,e.y-14,'+'+300*mult(),'#ffd23f');fx(e.x,e.y,'#fff',24,80,.8);ring(e.x,e.y,'#ffd23f',4,40,.5);for(let i=0;i<4;i++)PK.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),type:'ag',life:12,t:0,vx:rnd(-40,40),vy:rnd(-40,40)});PK.push({x:e.x,y:e.y,type:'c3',life:14,t:0,vx:0,vy:20});banner=[e.K.name+' CLEARED','Power-up dropped: grab it or leave it',2];if(e.kind==='r027')for(let i=0;i<4;i++)spawn('spore',e.x+rnd(-10,10),e.y+rnd(-10,10))}
+ if(e.K.elite){shake=8;sfx('boom');R.score+=290*mult();if(room){dropMut(e);shake=14;ring(e.x,e.y,'#fff',6,160,.7)}ftxt(e.x,e.y-14,'+'+300*mult(),'#ffd23f');fx(e.x,e.y,'#fff',24,80,.8);ring(e.x,e.y,'#ffd23f',4,40,.5);for(let i=0;i<4;i++)PK.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),type:'ag',life:12,t:0,vx:rnd(-40,40),vy:rnd(-40,40)});banner=[e.K.name+' CLEARED','Power-up dropped: grab it or leave it',2];if(e.kind==='r027')for(let i=0;i<4;i++)spawn('spore',e.x+rnd(-10,10),e.y+rnd(-10,10))}
  if(e.K.boss)bossDown(e)}
 const mult=()=>Math.min(10,1+Math.floor(R.chain/25));
 function scoreKill(e){if(e.friend)return;R.chain++;R.chainT=2.5;const m=mult();R.score+=(e.K.boss?1000:10)*m;if(m>R.lastM){R.lastM=m;ftxt(P.x,P.y-P.r-10,'CHAIN x'+m,'#ffd23f');sfx('pick')}}
@@ -347,7 +347,7 @@ function useAbx(){if(R.abx<=0)return;R.abx--;sfx('boom');ring(P.x,P.y,'#fff7b0',
  if(surv)seen('resist');R.inf+=4}
 function dmgPlayer(n){if(P.inv>0||P.dash>0||S!=='play')return;breakChain();P.hp-=n;P.inv=.6;shake=Math.max(shake,4);sfx('hurt');fx(P.x,P.y,'#fff',6);if(P.hp<=0)playerDie()}
 function playerDie(){fx(P.x,P.y,'#fbe0ee',30,70,.9);if(R.res>0){R.res--;P.hp=P.max;P.inv=2.5;P.lunge=0;EB=EB.filter(b=>d2(b,P)>90*90);banner=['NEW CELL ARRIVES',CELLS[R.cell].name+' squeezes in from the blood',2];seen('dia')}else endRun(false,'Your cells are exhausted')}
-function endRun(win,why){S='end';sel=0;sfx(win?'win':'lose');setSong('title');if(win){save.wins++;if(!save.unl.helper){save.unl.helper=1;R.unlocks.push('helper')}}save.best=Math.max(save.best,R.rooms);R.newHi=R.score>(save.hi||0);save.hi=Math.max(save.hi||0,R.score);persist();endInfo={win,why}}
+function endRun(win,why){banner=null;S='end';sel=0;sfx(win?'win':'lose');setSong('title');if(win){save.wins++;if(!save.unl.helper){save.unl.helper=1;R.unlocks.push('helper')}}save.best=Math.max(save.best,R.rooms);R.newHi=R.score>(save.hi||0);save.hi=Math.max(save.hi||0,R.score);persist();endInfo={win,why}}
 function pushOut(o){for(const ob of OB){const dx=o.x-ob.x,dy=o.y-ob.y;if(dx>12||dx<-12||dy>12||dy<-12)continue;const dd=Math.hypot(dx,dy)||1,m=ob.r+(o.r||3);if(dd<m){o.x=ob.x+dx/dd*m;o.y=ob.y+dy/dd*m}}}
 function lk(e,a,s){EB.push({type:'lk',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2.6,life:5});seen('staphT')}
 function tox(e,a,s){EB.push({type:'tox',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2.4,life:rnd(1.6,2.6)});seen('toxin')}
@@ -483,8 +483,8 @@ function drElite(c,e){const k=e.kind,x=e.x,y=e.y,warn=e.ft<.6&&onS(e)?1-e.ft/.6:
  if(e.max){const w=26,x0=Math.round(x-w/2),y0=Math.round(y-e.r-(k==='ser3'?12:9));c.fillStyle='#2b1446';c.fillRect(x0-1,y0-1,w+2,4);c.fillStyle='#ff4a8a';c.fillRect(x0,y0,Math.round(w*clamp(e.hp/e.max,0,1)),2)}}
 function roomDone(){R.rooms++;if(R.room<2){R.room++;R.tissue=Math.min(100,R.tissue+12);P.hp=Math.min(P.max,P.hp+P.max*.4);openUpgrade()}else{R.oi++;P.hp=Math.min(P.max,P.hp+P.max*.5);if(R.oi>=3){endRun(true,'All three tissues saved');return}openUpgrade(true)}}
 function deal(pool,n){const p=pool.slice(),out=[];while(out.length<n&&p.length)out.push(p.splice(ri(0,p.length-1),1)[0]);return out}
-function openUpgrade(organDone){upChoices=deal(muts(),2).concat(deal(UPS,1));S='upgrade';sel=0;R.organDone=!!organDone}
-function takeUpgrade(u){u[3](R.mods);R.ups.push(u[1]);sfx('ok');R.leak=0;if(R.organDone)toOrgan();else beginRoom()}
+function openUpgrade(organDone){upChoices=deal(muts(),2).concat(deal(UPS,1));S='upgrade';sel=-1;R.organDone=!!organDone}
+function takeUpgrade(u){if(!u)return;u[3](R.mods);R.ups.push(u[1]);sfx('ok');R.leak=0;if(R.organDone)toOrgan();else beginRoom()}
 
 /* ---------- mayhem: mutant germs, mutations, events ---------- */
 /* some germs spawn mutated. Chance rises as the run goes on */
@@ -505,7 +505,7 @@ const SHORT={multi:'+2 shots',arc:'Chain lightning',boom:'Exploding germs',home:
 const SIDE={giant:1,fren:1};
 function dropMut(e){const u=pick(muts().filter(u=>!PK.some(p=>p.u===u)));if(!u)return;const p={x:e.x,y:e.y,type:'mut',u,life:14,t:0,vx:0,vy:0};contain(p,14);PK.push(p)}
 function takeMut(u){u[3](R.mods);R.ups.push(u[1]);sfx('adapt');banner=[u[1].toUpperCase(),SHORT[u[0]],2];shake=10;ring(P.x,P.y,'#ff5fcf',4,120,.6)}
-function drMut(c,p){const r=9+Math.sin(p.t*6);circ(c,p.x,p.y,r+5,null,'rgba(255,47,184,'+(.5+.4*Math.sin(p.t*8))+')',2);ART.orb(c,p.x,p.y,r);txt(c,'?!',p.x,p.y-4,'#3d0a2a','center',FB);
+function drMut(c,p){const r=9+Math.sin(p.t*6);circ(c,p.x,p.y,r+5,null,'rgba(255,47,184,'+(.5+.4*Math.sin(p.t*8))+')',2);circ(c,p.x,p.y,r,'#ff2fb8','#3a0a2a',2);circ(c,p.x-3,p.y-3,r*.3,'#ffd0ee');txt(c,'?!',p.x,p.y-4,'#fff','center',FB,'#3a0a2a');
  const x=clamp(p.x,CAM.x+62,CAM.x+W-62);for(const[s,y,col]of[[p.u[1].toUpperCase(),p.y+16,'#fff'],[(SIDE[p.u[0]]?'SIDEGRADE: ':'')+SHORT[p.u[0]],p.y+25,'#ffd23f']]){c.font=F8;const w=c.measureText(s).width+6,xx=clamp(x,CAM.x+w/2+1,CAM.x+W-w/2-1);c.fillStyle='rgba(29,20,48,.85)';c.fillRect(Math.round(xx-w/2),Math.round(y-1),Math.ceil(w),10);txt(c,s,xx,y,col,'center')}}
 const ODS={rapid:['RAPID FIRE','Trigger finger on overdrive'],spread:['SPREAD SHOT','Two extra shots'],speed:['CHEMOKINE RUSH','Move like lightning']};
 function overdrive(){R.od=pick(Object.keys(ODS));R.odT=9;banner=[ODS[R.od][0],ODS[R.od][1],1.2];ring(P.x,P.y,'#ff5fcf',4,40,.4);sfx('adapt')}
@@ -628,7 +628,7 @@ function toggleMute(){save.mute=save.mute?0:1;persist();if(MG)MG.gain.value=save
 function drawSelect(){menuBG('lung');shade(.55);HIT=[];const k=CORDER[sel],C=CELLS[k],ok=save.unl[k],x0=colX(),w=colW();txt(T,'CHOOSE YOUR CELL',W/2,6,'#ffd0e4','center',FB);
  panel(x0,18,w,108);circ(T,x0+34,60,26,'rgba(255,255,255,.88)','#bda6d6',1.5);if(ok)C.dr(T,x0+34,60,C.r*2.4,tNow,Math.sin(tNow)*.6,false);else txt(T,'?',x0+34,52,'#6b4f99','center',F16);
  let y=24;const tx=x0+68,tw=w-74;txt(T,ok?C.name.toUpperCase():'LOCKED',tx,y,'#fff','left',FB);y+=11;
- if(ok){wrap(T,C.desc,tw).slice(0,2).forEach(l=>{txt(T,l,tx,y,'#eadff2');y+=9});txt(T,'SPECIAL: '+C.spec,tx,y+2,'#ffd23f','left',FB);y+=13;wrap(T,C.sdesc,tw).slice(0,3).forEach(l=>{txt(T,l,tx,y,'#eadff2');y+=9});txt(T,'HEALTH '+C.hp+' · SPEED '+C.spd+' · RESERVES '+C.res,x0+6,112,'#a996c8')}
+ if(ok){wrap(T,C.desc,tw).slice(0,3).forEach(l=>{txt(T,l,tx,y,'#eadff2');y+=9});txt(T,'SPECIAL: '+C.spec,tx,y+2,'#ffd23f','left',FB);y+=13;wrap(T,C.sdesc,tw).slice(0,3).forEach(l=>{txt(T,l,tx,y,'#eadff2');y+=9});txt(T,'HEALTH '+C.hp+' · SPEED '+C.spd+' · RESERVES '+C.res,x0+6,112,'#a996c8')}
  else wrap(T,'To unlock: '+C.lock+'.',tw).forEach(l=>{txt(T,l,tx,y,'#eadff2');y+=9});
  const y0=132,rh=clamp(Math.floor((H-y0-14)/4),18,30);
  CORDER.forEach((c2,i)=>{const u=save.unl[c2];button(x0,y0+i*rh,w,rh-3,u?CELLS[c2].name.toUpperCase():'??? LOCKED',()=>{if(sel===i&&u)startRun(c2);sel=i},sel===i,rh>=24?(u?(sel===i?'tap again to start':CELLS[c2].spec):CELLS[c2].lock):null)});
@@ -647,7 +647,7 @@ function drawUpgrade(){drawWorld();shade(.72);HIT=[];const x0=colX(),w=colW(),o=
  txt(T,'Tissue '+Math.round(R.tissue)+'% · Kills '+R.kills+' · Reserves '+R.res,W/2,y,'#eadff2','center');y+=10;
  if(room&&room.left&&(room.left.leak||room.left.pen))txt(T,'Germs that slipped past: '+room.left.leak,W/2,y,'#ff9a3c','center');y+=10;
  if(R.organDone){txt(T,'Memory cells stored for '+o.full.split(' ')[0],W/2,y,'#4ec3ff','center');y+=10;if(R.unlocks.length){txt(T,'UNLOCKED: '+R.unlocks.map(u=>CELLS[u].name).join(', '),W/2,y,'#56e39f','center');y+=10}}
- txt(T,'Pick an adaptation',W/2,y+2,'#ffd23f','center',FB);y+=14;const ch=clamp(Math.floor((H-y-6)/3),30,46);
+ txt(T,touchMode.on?'Tap twice to pick':'Pick an adaptation',W/2,y+2,'#ffd23f','center',FB);y+=14;const ch=clamp(Math.floor((H-y-6)/3),30,46);
  upChoices.forEach((u,i)=>{const yy=y+i*ch;HIT.push({x:x0,y:yy,w,h:ch-4,fn:()=>{if(sel===i)takeUpgrade(u);sel=i}});panel(x0,yy,w,ch-4,sel===i?'#3d2a5c':'rgba(42,29,62,.95)',sel===i?'#e2508a':MUTK[u[0]]?'#ff5fcf':'#5a4280');txt(T,u[1].toUpperCase(),x0+6,yy+4,sel===i?'#ffd0e4':'#eadff2','left',FB);wrap(T,u[2],w-12).slice(0,Math.floor((ch-18)/9)).forEach((l,j)=>txt(T,l,x0+6,yy+15+j*9,'#c9b8e6'))})}
 function drawPause(){drawWorld();shade(.72);HIT=[];const x0=colX(),w=colW();txt(T,'PAUSED',W/2,H*.18,'#fff','center',F16,'#e2508a');wrap(T,'Upgrades: '+(R.ups.join(', ')||'none'),w).slice(0,3).forEach((l,i)=>txt(T,l,W/2,H*.18+22+i*9,'#eadff2','center'));
  const y0=Math.round(H*.45);[['RESUME',()=>{S='play'}],['QUIT RUN',()=>endRun(false,'Run abandoned')]].forEach((it,i)=>button(x0,y0+i*34,w,30,it[0],()=>{sel=i;it[1]()},sel===i))}
