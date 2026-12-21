@@ -143,6 +143,8 @@ const MUTS=[
  ['split','Binary fission','Shots split into 3 fragments when they hit.',m=>m.split++],
  ['vamp','Efferocytosis','Every 12 kills heals you and repairs tissue.',m=>m.vamp++],
 ];
+/* how often each can stack, so late runs stay dangerous */
+const muts=()=>MUTS.filter(u=>R.ups.filter(n=>n===u[1]).length<(u[0]==='giant'||u[0]==='fren'?1:u[0]==='vamp'||u[0]==='home'?2:3));
 const MUTK={};MUTS.forEach(u=>MUTK[u[0]]=u);
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function circ(c,x,y,r,f,s,lw){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw||1;c.stroke()}}
@@ -477,10 +479,10 @@ function drElite(c,e){const k=e.kind,x=e.x,y=e.y,warn=e.ft<.6&&onS(e)?1-e.ft/.6:
  if(e.max){const w=26,x0=Math.round(x-w/2),y0=Math.round(y-e.r-(k==='ser3'?12:9));c.fillStyle='#2b1446';c.fillRect(x0-1,y0-1,w+2,4);c.fillStyle='#ff4a8a';c.fillRect(x0,y0,Math.round(w*clamp(e.hp/e.max,0,1)),2)}}
 function roomDone(){R.rooms++;if(R.room<2){R.room++;R.tissue=Math.min(100,R.tissue+12);P.hp=Math.min(P.max,P.hp+P.max*.4);openUpgrade()}else{R.oi++;P.hp=Math.min(P.max,P.hp+P.max*.5);if(R.oi>=3){endRun(true,'All three tissues saved');return}openUpgrade(true)}}
 function deal(pool,n){const p=pool.slice(),out=[];while(out.length<n&&p.length)out.push(p.splice(ri(0,p.length-1),1)[0]);return out}
-function openUpgrade(organDone){upChoices=deal(UPS,2).concat(deal(MUTS,1));S='upgrade';sel=0;R.organDone=!!organDone}
+function openUpgrade(organDone){upChoices=deal(UPS,2).concat(deal(muts(),1));S='upgrade';sel=0;R.organDone=!!organDone}
 /* miniboss reward: pick a mutation, then carry straight on fighting. sel starts at -1 so a stray tap can't choose */
 let pickLock=0;
-function openMutate(){R.pending--;upChoices=deal(MUTS,3);S='mutate';sel=-1;pickLock=tNow+.6;mouse.down=0;for(const k in keys)keys[k]=0;for(const k in sticks)delete sticks[k];sfx('win')}
+function openMutate(){R.pending--;upChoices=deal(muts(),3);S='mutate';sel=-1;pickLock=tNow+.6;mouse.down=0;for(const k in keys)keys[k]=0;for(const k in sticks)delete sticks[k];sfx('win')}
 function takeMutation(u){if(!u||tNow<pickLock)return;u[3](R.mods);R.ups.push(u[1]);sfx('adapt');S='play';sel=0;P.inv=1.5;EB=[];banner=['MUTATED!',u[1],1.6];shake=10;ring(P.x,P.y,'#ff5fcf',4,120,.6);
  for(const e of E)if(!e.friend&&!e.K.boss&&!e.K.elite&&d2(e,P)<110*110)hurt(e,8,'shot');if(R.pending)R.pendT=.5}
 function takeUpgrade(u){u[3](R.mods);R.ups.push(u[1]);sfx('ok');R.leak=0;if(R.organDone)toOrgan();else beginRoom()}
