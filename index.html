@@ -272,6 +272,7 @@ function processQ(dt){for(const s of Q){s.d-=dt;if(s.d>0)continue;s.done=1;if(ho
 let S='title',sel=0,tNow=0,shake=0,banner=null,R=null,P=null,howPage=0,endInfo=null,upChoices=[],clearT=0,demo=[];
 let E=[],PB=[],EB=[],AL=[],PK=[],FX=[],OB=[],NETS=[],RALLY=null,room=null,HIT=[];
 const touchMode={on:'ontouchstart' in window};
+const AIM_HOLD=1.2; // seconds the touch aim keeps firing after the right thumb lifts
 
 /* ---------- input ---------- */
 const keys={},edge={};
@@ -370,7 +371,10 @@ function upPlay(dt){const o=org(),C=CELLS[R.cell],gp=readPad(),M=R.mods;P.t+=dt;
  let mx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+gp.mx,my=(keys.KeyS?1:0)-(keys.KeyW?1:0)+gp.my,ax=0,ay=0,firing=false;
  const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
  P.src=null;if(kx||ky){ax=kx;ay=ky;firing=true;P.src='k'}else if(Math.hypot(gp.ax,gp.ay)>.3){ax=gp.ax;ay=gp.ay;firing=true;P.src='k'}else if(mouse.on&&!touchMode.on){ax=mouse.x+CAM.x-P.x;ay=mouse.y+CAM.y-P.y;firing=mouse.down;P.src='m'}
- for(const id in sticks){const s=sticks[id];let vx=(s.x-s.ox)/22,vy=(s.y-s.oy)/22;const l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l}if(s.role==='move'){mx+=vx;my+=vy}else if(l>.25){ax=vx;ay=vy;firing=true;P.src='k'}}
+ let aiming=false;
+ for(const id in sticks){const s=sticks[id];let vx=(s.x-s.ox)/22,vy=(s.y-s.oy)/22;const l=Math.hypot(vx,vy);if(l>1){vx/=l;vy/=l}if(s.role==='move'){mx+=vx;my+=vy}else if(l>.25){ax=vx;ay=vy;firing=true;P.src='k';aiming=true;P.hax=vx;P.hay=vy;P.hold=AIM_HOLD}}
+ // lifting the right thumb to tap a button must not stop the fire
+ if(!aiming&&P.hold>0){if(edge.Special||edge.Dash||edge.KeyE)P.hold=AIM_HOLD;P.hold-=dt;if(!firing){ax=P.hax;ay=P.hay;firing=true;P.src='k'}}
  P.auto=null;if(!P.src&&save.auto){let bd=125*125;for(const e of E){if(e.dead||e.friend||e.K.inv||e.inv>0)continue;const dd=d2(e,P);if(dd<bd){bd=dd;P.auto=e}}if(P.auto){ax=P.auto.x-P.x;ay=P.auto.y-P.y;firing=true}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}
  if(ax||ay)P.dir=Math.atan2(ay,ax);
@@ -557,11 +561,11 @@ function drawToast(){if(!tick.length||tickT<=0)return;const e=CXK[tick[0]],w=Mat
  panel(x0,y0,w,28,'rgba(20,12,32,.8)','#5a4280');txt(T,'IMMUNOPEDIA: '+e[2],x0+4,y0+2,'#ffd23f','left',FB);if(pages>1)txt(T,(pg+1)+'/'+pages,x0+w-4,y0+2,'#8f7bb0','right');ls.slice(pg*2,pg*2+2).forEach((l,i)=>txt(T,l,x0+4,y0+11+i*8,'#eadff2'))}
 function drawTouch(){if(!touchMode.on)return;const sy=H-46,rs=Object.values(sticks);
  if(!rs.some(s=>s.role==='move')){circ(T,46,sy,22,'rgba(255,255,255,.06)','rgba(255,255,255,.3)',1);txt(T,'MOVE',46,sy+25,'rgba(255,255,255,.6)','center')}
- if(!rs.some(s=>s.role==='aim')){circ(T,W-84,sy,22,'rgba(255,255,255,.06)','rgba(255,255,255,.3)',1);txt(T,'AIM',W-84,sy+25,'rgba(255,255,255,.6)','center')}
+ if(!rs.some(s=>s.role==='aim')){circ(T,W-84,sy,22,'rgba(255,255,255,.06)','rgba(255,255,255,.3)',1);if(P.hold>0){T.globalAlpha=Math.min(1,P.hold/AIM_HOLD*2);circ(T,W-84+Math.cos(P.dir)*22,sy+Math.sin(P.dir)*22,8,'rgba(226,80,138,.85)');T.globalAlpha=1}txt(T,'AIM',W-84,sy+25,'rgba(255,255,255,.6)','center')}
  for(const s of rs){circ(T,s.ox,s.oy,22,'rgba(255,255,255,.06)','rgba(255,210,63,.6)',1);let vx=s.x-s.ox,vy=s.y-s.oy;const l=Math.hypot(vx,vy);if(l>22){vx*=22/l;vy*=22/l}circ(T,s.ox+vx,s.oy+vy,8,'rgba(226,80,138,.85)')}
  const bx=W-26,by=H-26,rdy=P.scd<=0;HIT.push({x:bx-20,y:by-20,w:40,h:40,fn:()=>edge.Special=1});circ(T,bx,by,16,rdy?'rgba(226,80,138,.9)':'rgba(58,42,85,.85)',rdy?'#ffd0e4':'#6b4f99',1.5);
  if(!rdy){T.fillStyle='rgba(226,80,138,.6)';T.beginPath();T.moveTo(bx,by);T.arc(bx,by,16,-Math.PI/2,-Math.PI/2+TAU*(1-P.scd/CELLS[R.cell].scd));T.closePath();T.fill()}{T.font=FB;const lb=CELLS[R.cell].btn,tw=T.measureText(lb).width;txt(T,lb,Math.min(bx,W-3-tw/2),by-4,'#fff','center',FB,'#7a1f4a')}
- {const dy=by-42,dr=P.dcd<=0;HIT.push({x:bx-16,y:dy-14,w:32,h:28,fn:()=>edge.Dash=1});circ(T,bx,dy,12,dr?'rgba(20,150,140,.9)':'rgba(58,42,85,.85)',dr?'#bff7ef':'#6b4f99',1.5);txt(T,'DASH',Math.min(bx,W-14),dy-4,'#fff','center',F8,'#0b4a44')}
+ {const dy=by-42,dr=P.dcd<=0;HIT.push({x:bx-22,y:dy-18,w:44,h:38,fn:()=>edge.Dash=1});circ(T,bx,dy,12,dr?'rgba(20,150,140,.9)':'rgba(58,42,85,.85)',dr?'#bff7ef':'#6b4f99',1.5);txt(T,'DASH',Math.min(bx,W-14),dy-4,'#fff','center',F8,'#0b4a44')}
  if(R.abx>0){HIT.push({x:bx-18,y:by-92,w:36,h:22,fn:()=>edge.KeyE=1});panel(bx-18,by-92,36,22,'#fff7b0','#a8611a');txt(T,'ABX '+R.abx,bx,by-85,'#5a3000','center',FB)}}
 
 /* ---------- draw: menus ---------- */
@@ -619,7 +623,7 @@ function drawCodex(){menuBG('gut');shade(.82);HIT=[];const e=CX[sel],ok=save.cod
  txt(T,Object.keys(save.codex).length+'/'+CX.length,W/2,H-13,'#a996c8','center')}
 const HOW=[
  ['THE GOAL',['You are one immune cell inside a','patient. Each run visits 3 tissues in','random order: 2 levels, then a boss.','Fight up each level to the exit. Germs','that drift past the bottom invade the','tissue. Keep killing to build a CHAIN:','every 25 kills raises your score','multiplier. Getting hit resets it.']],
- ['CONTROLS',['WASD / left stick: move','Mouse (hold), arrows or right stick:','  aim and fire. Dots show your range.','SHIFT / LB: dash through bullets','SPACE / right-click / A: special','E / X: antibiotic    P / START: pause','Touch: left thumb moves, right thumb','aims. Buttons on the right: special,','  dash and antibiotics.']],
+ ['CONTROLS',['WASD / left stick: move','Mouse (hold), arrows or right stick:','  aim and fire. Dots show your range.','SHIFT / LB: dash through bullets','SPACE / right-click / A: special','E / X: antibiotic    P / START: pause','Touch: left thumb moves, right thumb','aims. Tap the buttons for special,','  dash and antibiotics: your fire','  carries on while you do.']],
  ['READING THE SCREEN',['Sharp = a target. Blurry = scenery or','friendly gut flora. Leave those be.','White dot in your cell: your hitbox.','Red, orange and green dots: toxins.','Pulsing red halo: about to fire.','White halo: a capsule. Fades as hit.','Gold: coated (opsonised), +50% damage.','Grey-green spores: hatch, then shoot.']],
  ['INFLAMMATION',['Firing, specials, allies and germs on','screen all raise INFLAM.','Over 50%: FEVER. Germs divide slower','  and you hit harder.','Over 75%: SWELLING. Tissue takes','  damage, gut flora die off.','100%: CYTOKINE STORM. Big tissue hit.','Inflamed vessels leak C3 pickups.']],
  ['ELITES AND DASHING',['Midway through each level an elite','strain arrives: a tougher germ with','its own bullet patterns. It stays at','the top of the screen until you kill','it, and costs tissue if it follows','you out. DASH (SHIFT / LB) makes you','untouchable for a moment, and every','bullet you dash through scores points.']],
