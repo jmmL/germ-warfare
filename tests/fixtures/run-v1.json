@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "at": "upgrade",
+ "R": {
+  "cell": "macro",
+  "diff": "easy",
+  "order": [
+   "skin",
+   "lung",
+   "gut"
+  ],
+  "oi": 0,
+  "room": 1,
+  "mods": {
+   "dmg": 1.25,
+   "rate": 1,
+   "spd": 1,
+   "infD": 1,
+   "div": 1,
+   "c3": 0,
+   "burst": 0,
+   "fc": 1,
+   "ag": 1,
+   "il8": 0,
+   "multi": 2,
+   "arc": 0,
+   "boom": 0,
+   "home": 0,
+   "bounce": 0,
+   "pierce": 0,
+   "orbit": 0,
+   "nova": 0,
+   "rear": 0,
+   "big": 1,
+   "split": 0,
+   "vamp": 0,
+   "dcd": 1
+  },
+  "od": null,
+  "odT": 0,
+  "res": 4,
+  "abx": 0,
+  "kills": 0,
+  "rooms": 1,
+  "ups": [
+   "Hypersegmented",
+   "Defensins"
+  ],
+  "tissue": 100,
+  "inf": 0,
+  "ag": 45,
+  "adaptive": false,
+  "unlocks": [],
+  "hot": 0,
+  "bonus": 0,
+  "leak": 0,
+  "score": 0,
+  "chain": 0,
+  "chainT": 0,
+  "lastM": 1,
+  "sporeTip": 0,
+  "warnLv": 0,
+  "counted": 1,
+  "fused": null,
+  "organDone": false
+ },
+ "P": {
+  "hp": 120,
+  "max": 120,
+  "r": 10
+ },
+ "up": [
+  "fren",
+  "bounce",
+  "dc"
+ ]
+}
