@@ -43,7 +43,7 @@ const F={
 };
 /* damage a boss can soak per second, as a share of full health: fights stay fights however strong you get */
 const RATE={boss:.028,elite:.085};
-function init(e){const f=F[e.kind],ph=f.phases.length;e.bf={ph:1,i:0,cd:1.4,say:0};e.rate=e.max*(f.boss?RATE.boss:RATE.elite);e.bank=e.rate;e.floor=e.max*(ph-1)/ph}
+function init(e){const f=F[e.kind],ph=f.phases.length;e.bf={ph:1,i:0,cd:1.4,say:0};e.rate=e.max*(f.boss?RATE.boss:RATE.elite)*api.pace(e);e.bank=e.rate;e.floor=e.max*(ph-1)/ph}
 function move(e,f,dt){const bf=e.bf;let tx,ty,sp;
  if(f.boss){if(f.move==='stalk'){tx=P().x;ty=Math.min(P().y-90,200);sp=24+bf.ph*8}else{tx=240+Math.sin(e.t*.35*bf.ph)*90;ty=100+Math.sin(e.t*.6)*35;sp=28+bf.ph*10}}
  else{const H=api.H,hy=api.CAM.y+Math.max(48,H*.68-(f.move==='stalk'?110:125)),l=api.Lx(hy),r=api.Rx(hy);tx=(l+r)/2+Math.sin(e.t*.6)*(r-l)*.32;ty=hy+Math.sin(e.t*1.1)*18;if(f.move==='stalk')tx=(tx+P().x)/2;sp=62}
