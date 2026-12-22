@@ -3,13 +3,13 @@
 const GERMS={
 /* tier is the level (0 to 8, bosses on 2, 5 and 8) at which a germ first turns up; size is how many arrive together */
 KD:{
- adeno:{hp:1,r:3.4,ai:'dart',tier:0,size:8,virus:1,col:'#12b8a6',tip:'Darting swarm. Antibiotics do nothing',name:'ADENOVIRUS'},
- pseudo:{hp:10,r:5,ai:'charge',tier:0,size:2,col:'#2aa65a',tip:'Charges along the red line: step aside',name:'PSEUDOMONAS'},
- candida:{hp:20,r:7,ai:'stab',tier:1,size:2,fungus:1,tough:1,col:'#e8a12a',tip:'Stabs with a thread: stay out of line',name:'CANDIDA'},
- borrelia:{hp:9,r:4.5,ai:'weave',tier:1,size:3,col:'#3b6fd8',tip:'Corkscrews across your path',name:'BORRELIA'},
- asper:{hp:22,r:7,ai:'lob',tier:3,size:2,fungus:1,tough:1,col:'#6f9a2a',tip:'Lobs spores: leave the marked circle',name:'ASPERGILLUS'},
- worm:{hp:60,r:7,ai:'worm',tier:4,size:1,tough:1,para:1,col:'#d9774a',tip:'Hunts you. Too big to swallow',name:'HOOKWORM'},
- epider:{hp:26,r:6,ai:'shield',tier:6,size:1,tough:1,col:'#7fd8e8',tip:'Its slime shields germs. Kill it first',name:'BIOFILM MAKER'},
+ adeno:{hp:1,r:3.4,ai:'dart',tier:0,size:8,virus:1,col:'#12b8a6',name:'ADENOVIRUS'},
+ pseudo:{hp:10,r:5,ai:'charge',tier:0,size:2,col:'#2aa65a',name:'PSEUDOMONAS'},
+ candida:{hp:20,r:7,ai:'stab',tier:1,size:2,fungus:1,tough:1,col:'#e8a12a',name:'CANDIDA'},
+ borrelia:{hp:9,r:4.5,ai:'weave',tier:1,size:3,col:'#3b6fd8',name:'BORRELIA'},
+ asper:{hp:22,r:7,ai:'lob',tier:3,size:2,fungus:1,tough:1,col:'#6f9a2a',name:'ASPERGILLUS'},
+ worm:{hp:60,r:7,ai:'worm',tier:4,size:1,tough:1,para:1,col:'#d9774a',name:'HOOKWORM'},
+ epider:{hp:26,r:6,ai:'shield',tier:6,size:1,tough:1,col:'#7fd8e8',name:'BIOFILM MAKER'},
 },
 CX:[
  ['adeno','germ','Adenovirus','A virus, far smaller than a bacterium, that can only copy itself inside your cells. It causes colds, eye infections and stomach bugs. Antibiotics do nothing to viruses.'],
@@ -30,7 +30,7 @@ make(A){
  function reset(){lobs=[];wait=2.5;const t=tier();first=Object.keys(KD).filter(k=>KD[k].tier<=t&&!met[k])[0]||null}
  function newRun(){met={}}
  function pack(k){const K=KD[k],L=A.LV,CAM=A.CAM,y=CAM.y-4,l=A.Lx(y)+14,r=A.Rx(y)-14,cx=rnd(l+10,r-10),n=K.size+(k==='adeno'?A.R.oi*2:K.size>1&&A.R.oi>1?1:0);
-  if(!met[k]){met[k]=1;A.banner(['NEW GERM: '+K.name,K.tip,2.6]);A.sfx('adapt')}
+  if(!met[k]){met[k]=1;A.banner(['NEW GERM: '+K.name,1.6]);A.sfx('adapt')}
   for(let i=0;i<n;i++){let x=clamp(cx+(i-(n-1)/2)*(k==='adeno'?9:44),l,r),yy=y-(k==='adeno'?rnd(0,26):i*8);
    if(k==='borrelia'){const s=i%2?1:-1;yy=CAM.y+A.H*(.14+.13*i);x=s<0?A.Lx(yy)+8:A.Rx(yy)-8}
    const e=A.spawn(k,x,yy);e.cd=rnd(1,2.2);e.st=0;e.stt=0;

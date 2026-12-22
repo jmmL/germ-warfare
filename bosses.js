@@ -51,7 +51,7 @@ function move(e,f,dt){const bf=e.bf;let tx,ty,sp;
 function ai(e,dt){const f=F[e.kind];if(!e.bf)init(e);const bf=e.bf;e.bank=Math.min(e.rate*1.2,e.bank+e.rate*dt);
  /* next phase: a breather, the screen clears, then a harsher move list */
  if(e.floor>1&&e.hp<=e.floor+.5){bf.ph++;bf.i=0;bf.cd=1.8;e.act=null;e.spiral=0;e.inv=1.6;e.floor=bf.ph<f.phases.length?e.max*(f.phases.length-bf.ph)/f.phases.length:0;HZ=HZ.filter(h=>h.own!==e);api.clearShots();
-  ring(e.x,e.y,'#fff',e.r,220,.7);ring(e.x,e.y,'#ff2fb8',e.r,160,.9);fx(e.x,e.y,'#ffd23f',40,160,.8);api.shake(14);sfx('boom');api.banner(f.names[bf.ph-2]||'ENRAGED',(f.boss?'Phase '+bf.ph+' of '+f.phases.length:'It is angry now'),1.6)}
+  ring(e.x,e.y,'#fff',e.r,220,.7);ring(e.x,e.y,'#ff2fb8',e.r,160,.9);fx(e.x,e.y,'#ffd23f',40,160,.8);api.shake(14);sfx('boom');api.banner(f.names[bf.ph-2]||'ENRAGED',1.4)}
  if(!f.boss&&!onS(e,-4)){move(e,f,dt);return}
  if(e.shield>0){e.shield-=dt}
  const act=e.act;
