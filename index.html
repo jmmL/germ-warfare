@@ -351,7 +351,7 @@ function drawCard(){if(!card)return;const k=card,age=k.max-k.t,inn=Math.min(1,ag
  T.fillStyle='rgba(14,6,22,.92)';T.fillRect(0,26,W,bar);T.fillRect(0,H-bar,W,bar);
  if(k.hold&&k.e&&!k.e.dead){const ex=k.e.x-CAM.x,ey=k.e.y-CAM.y;for(let i=0;i<3;i++){const p=(age*1.4+i/3)%1;circ(T,ex,ey,k.e.r+4+(1-p)*60,null,'rgba(255,74,138,'+(p*a)+')',2)}}
  T.globalAlpha=a;T.fillStyle='rgba(120,16,56,.9)';const h=k.sub?40:28;T.fillRect(0,y,W,h);T.fillStyle='#ff4a8a';T.fillRect(0,y,W,2);T.fillRect(0,y+h-2,W,2);
- T.font=F16;const big=T.measureText(k.name).width<W-8;txt(T,k.name,W/2+slide,y+(big?6:10),'#fff','center',big?F16:FB,'#2b1446');if(k.sub)txt(T,k.sub,W/2-slide,y+26,'#ffd23f','center');T.globalAlpha=1}
+ T.font=F16;const big=T.measureText(k.name).width<W-8;txt(T,k.name,W/2+slide,y+(big?6:10),'#fff','center',big?F16:FB,'#2b1446');if(k.sub)txt(T,k.sub,W/2-slide,y+26,'#fff','center');if(/opsoni/i.test(k.sub))opsArt(T,W/2,y-24,age+.4);T.globalAlpha=1}
 function fx(x,y,col,n,sp=40,life=.5){for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(sp*.3,sp);FX.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(life*.5,life),max:life,col})}}
 function ring(x,y,col,r0,r1,life){FX.push({ring:1,x,y,r0,r1,col,life,max:life})}
 function ftxt(x,y,s,col){FX.push({text:s,x,y,vx:0,vy:-18,life:1,max:1,col})}
@@ -588,7 +588,18 @@ const BF=BOSSFIGHTS({rnd,pick,clamp,spawn,fx,ring,sfx,dmgPlayer,contain,onS,seen
  pool:(x,y,r)=>EB.push({type:'cloud',x,y,r:6,rm:r*.8,life:3,max:3}),clearShots:()=>{EB=[]}});
 
 /* ---------- text & ui ---------- */
-function txt(c,s,x,y,col,al,font,sh){c.font=font||F8;c.textAlign=al||'left';c.textBaseline='top';if(sh){c.fillStyle=sh;c.fillText(s,x+1,y+1)}c.fillStyle=col||'#fff';c.fillText(s,x,y)}
+function txt(c,s,x,y,col,al,font,sh){c.font=font||F8;c.textAlign=al||'left';c.textBaseline='top';if(sh){c.fillStyle=sh;c.fillText(s,x+1,y+1)}c.fillStyle=col||'#fff';
+ const bits=String(s).split(/(opsoni[sz][a-z]*)/i);if(bits.length<2){c.fillText(s,x,y);return}
+ /* opsonise is always written in gold, the colour a coated germ turns */
+ let px=x-(al==='center'?c.measureText(s).width/2:al==='right'?c.measureText(s).width:0);c.textAlign='left';bits.forEach((b,i)=>{c.fillStyle=i%2?'#ffd23f':col||'#fff';c.fillText(b,px,y);px+=c.measureText(b).width})}
+/* a two-second picture of opsonisation: antibodies fly in, stick to a germ and turn it gold */
+function opsArt(c,x,y,t){const p=t%2.4/2.4,k=Math.min(1,p/.55),done=p>.55;
+ circ(c,x,y,17,'rgba(255,250,252,.95)',done?'#ffd23f':'#bda6d6',1.5);
+ for(const dx of[-3.5,3.5])ell(c,x+dx,y,4,5,0,'#7b2fd0','#1a0536');
+ if(done)ell(c,x,y,10,8,0,null,'#ffd23f');
+ for(let i=0;i<5;i++){const a=i/5*TAU-Math.PI/2,d=10+(1-k)*14,ca=Math.cos(a),sa=Math.sin(a),bx=x+ca*d,by=y+sa*d,ex=bx+ca*3,ey=by+sa*3;
+  c.beginPath();c.moveTo(bx,by);c.lineTo(ex,ey);for(const s of[-.7,.7]){c.moveTo(ex,ey);c.lineTo(ex+Math.cos(a+s)*3.5,ey+Math.sin(a+s)*3.5)}
+  c.strokeStyle='#8a5a00';c.lineWidth=2.6;c.stroke();c.strokeStyle='#ffd23f';c.lineWidth=1.2;c.stroke()}}
 function wrap(c,s,w,font){c.font=font||F8;const out=[];let line='';for(const wd of s.split(' ')){const t=line?line+' '+wd:wd;if(c.measureText(t).width>w&&line){out.push(line);line=wd}else line=t}if(line)out.push(line);return out}
 function panel(x,y,w,h,f,s){T.fillStyle=f||'rgba(29,20,48,.88)';T.fillRect(x,y,w,h);T.strokeStyle=s||'#6b4f99';T.lineWidth=1;T.strokeRect(x+.5,y+.5,w-1,h-1)}
 function button(x,y,w,h,label,fn,active,sub){HIT.push({x,y,w,h,fn});panel(x,y,w,h,active?'#e2508a':'rgba(47,33,71,.92)',active?'#ffd0e4':'#6b4f99');txt(T,label,x+w/2,y+(sub?Math.round(h/2-8):Math.round(h/2-4)),active?'#fff':'#eadff2','center',FB);if(sub)txt(T,sub,x+w/2,y+Math.round(h/2+1),active?'#ffe7f1':'#a996c8','center')}
@@ -693,6 +704,7 @@ function drawOrgan(){const o=org();menuBG(o.song);shade(.6);HIT=[];const x0=colX
  txt(T,'2 LEVELS, THEN '+o.bossName,W/2,y,'#a996c8','center');y+=11;
  txt(T,'CELL '+Math.ceil(P.hp)+'/'+P.max+' · RESERVE CELLS '+R.res+(R.abx?' · ANTIBIOTICS '+R.abx:''),W/2,y,'#eadff2','center');y+=11;
  if(R.ups.length)wrap(T,'UPGRADES: '+R.ups.join(', '),w).slice(0,2).forEach(l=>{txt(T,l,W/2,y,'#c9b8e6','center');y+=9});
+ if(o.gk==='pneumo'&&H-y>96){opsArt(T,W/2,y+26,tNow);y+=50}
  const bh=clamp(H-y-10,20,34);button(x0,Math.max(y+4,H-bh-8),w,bh,'ENTER '+o.place.toUpperCase(),()=>enterNext(),true,bh>=26?'tap or press Space':null)}
 function drawUpgrade(){drawWorld();shade(.72);HIT=[];const x0=colX(),w=colW(),o=ORG[R.order[R.organDone?R.oi-1:R.oi]];let y=8;
  txt(T,R.bonus?'HOT ZONE BONUS':R.organDone?o.name+' SAVED':'LEVEL CLEARED',W/2,y,'#fff','center',F16,'#e2508a');y+=20;
