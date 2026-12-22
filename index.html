@@ -228,7 +228,8 @@ function camUpdate(dt,snap){const[tx,ty]=camTarget();if(snap){CAM.x=tx;CAM.y=ty;
 const onS=(e,m=12)=>e.y>CAM.y-m&&e.y<CAM.y+H+m&&e.x>CAM.x-m&&e.x<CAM.x+W+m;
 
 /* waves: readable formations that escalate towards the exit, with rest beats */
-function buildWaves(o){const ws=[];let y=LV.len-H-30,k=0;while(y>LV.exitY+200){const f=1-y/LV.len;const el=(R.room===0&&f>.45&&!ws.some(w=>w.t==='elite'))||(R.room===1&&((f>.3&&ws.filter(w=>w.t==='elite').length===0)||(f>.7&&ws.filter(w=>w.t==='elite').length===1)));if(el)ws.push({y,t:'elite',n:Math.round(18+R.oi*6)});else if(k%7===6)ws.push({y,t:'rest'});else ws.push({y,t:pick(o.pats),n:Math.round(17+f*16+R.room*5+R.oi*5)});y-=rnd(68,95);k++}
+function buildWaves(o){const ws=[];let y=LV.len-H-30,k=0;while(y>LV.exitY+200){const f=1-y/LV.len;const el=(R.room===0&&f>.45&&!ws.some(w=>w.t==='elite'))||(R.room===1&&((f>.3&&ws.filter(w=>w.t==='elite').length===0)||(f>.7&&ws.filter(w=>w.t==='elite').length===1)));if(el)ws.push({y,t:'elite',n:Math.round(18+R.oi*6)});else if(k%7===6)ws.push({y,t:'rest'});else ws.push({y,t:pick(o.pats),n:Math.round((17+f*16+R.room*5+R.oi*5)*(R.hot?1.35:1))});y-=rnd(68,95);k++}
+ if(R.hot){const w=ws.find(w=>w.t!=='elite'&&w.y<LV.len*.3);if(w){w.t='elite';w.n=Math.round(20+R.oi*6)}}
  ws.push({y:LV.exitY+110,t:'colony',n:48+R.room*8+R.oi*10});LV.waves=ws;LV.wi=0}
 function fireWave(w){const o=org(),y0=CAM.y,cx=(Lx(y0)+Rx(y0))/2,hw=(Rx(y0)-Lx(y0))/2-14,mx=()=>wpick(o.mix),n=w.n||0,q=(d,k,x,oy,vx,vy)=>Q.push({d,k,x,oy:oy||0,vx:vx||0,vy:vy||0});
  switch(w.t){
@@ -284,7 +285,7 @@ function readPad(){const out={mx:0,my:0,ax:0,ay:0};let gps=[];try{gps=navigator.
 const E1=(...k)=>k.some(x=>edge[x]);
 
 /* ---------- run flow ---------- */
-function startRun(cell){const C=CELLS[cell];R={cell,order:['skin','lung','gut'].sort(()=>Math.random()-.5),oi:0,room:0,mods:{dmg:1,rate:1,spd:1,infD:1,div:1,c3:0,burst:0,fc:1,ag:1,il8:0,multi:0,arc:0,boom:0,home:0,bounce:0,pierce:0,orbit:0,nova:0,rear:0,big:1,split:0,vamp:0,dcd:1},od:null,odT:0,res:C.res,abx:0,kills:0,rooms:0,ups:[],tissue:100,inf:0,ag:0,adaptive:false,unlocks:[],leak:0,score:0,chain:0,chainT:0,lastM:1,sporeTip:0};
+function startRun(cell){const C=CELLS[cell];R={cell,order:['skin','lung','gut'].sort(()=>Math.random()-.5),oi:0,room:0,mods:{dmg:1,rate:1,spd:1,infD:1,div:1,c3:0,burst:0,fc:1,ag:1,il8:0,multi:0,arc:0,boom:0,home:0,bounce:0,pierce:0,orbit:0,nova:0,rear:0,big:1,split:0,vamp:0,dcd:1},od:null,odT:0,res:C.res,abx:0,kills:0,rooms:0,ups:[],tissue:100,inf:0,ag:0,adaptive:false,unlocks:[],hot:0,bonus:0,leak:0,score:0,chain:0,chainT:0,lastM:1,sporeTip:0};
  P={x:240,y:100,hp:C.hp,max:C.hp,r:C.r,dir:-Math.PI/2,fcd:0,scd:0,inv:0,dash:0,dcd:0,ddx:0,ddy:0,c3:0,lunge:0,ldx:0,ldy:0,fren:0,t:0,src:null,auto:null};save.runs++;persist();seen(cell);toOrgan()}
 function org(){return ORG[R.order[Math.min(R.oi,2)]]}
 function toOrgan(){const o=org();R.tissue=100;R.inf=0;R.room=0;R.ag=save.mem[o.gk]?MEMSTR[o.gk]:0;R.adaptive=false;S='organ';sel=0;setSong('title')}
@@ -485,14 +486,25 @@ function drElite(c,e){const k=e.kind,x=e.x,y=e.y,warn=e.ft<.6&&onS(e)?1-e.ft/.6:
  if(!ART.germ(c,e))circ(c,x,y,e.r,'#7b2fd0','#1a0536',1);
  if(e.ops>0)opsDots(c,{x,y,K:{boss:1}},e.r+(k==='ser3'?6:3));
  if(e.max){const w=26,x0=Math.round(x-w/2),y0=Math.round(y-e.r-(k==='ser3'?12:9));c.fillStyle='#2b1446';c.fillRect(x0-1,y0-1,w+2,4);c.fillStyle='#ff4a8a';c.fillRect(x0,y0,Math.round(w*clamp(e.hp/e.max,0,1)),2)}}
-function roomDone(){R.rooms++;if(R.room<2){R.room++;R.tissue=Math.min(100,R.tissue+12);P.hp=Math.min(P.max,P.hp+P.max*.4);openUpgrade()}else{R.oi++;P.hp=Math.min(P.max,P.hp+P.max*.5);if(R.oi>=3){endRun(true,'All three tissues saved');return}openUpgrade(true)}}
+function roomDone(){R.rooms++;R.bonus=R.hot&&muts().length?1:0;R.hot=0;if(R.room<2){R.room++;R.tissue=Math.min(100,R.tissue+12);P.hp=Math.min(P.max,P.hp+P.max*.4);openUpgrade()}else{R.oi++;P.hp=Math.min(P.max,P.hp+P.max*.5);if(R.oi>=3){endRun(true,'All three tissues saved');return}openUpgrade(true)}}
 function deal(pool,n){const p=pool.slice(),out=[];while(out.length<n&&p.length)out.push(p.splice(ri(0,p.length-1),1)[0]);return out}
-function openUpgrade(organDone){upChoices=deal(muts(),2).concat(deal(UPS,1));S='upgrade';sel=-1;R.organDone=!!organDone}
-function takeUpgrade(u){if(!u)return;u[3](R.mods);R.ups.push(u[1]);sfx('ok');R.leak=0;if(R.organDone)toOrgan();else beginRoom()}
+function openUpgrade(organDone){upChoices=R.bonus?deal(muts(),3):deal(muts(),2).concat(deal(UPS,1));S='upgrade';sel=-1;R.organDone=!!organDone}
+function takeUpgrade(u){if(!u)return;u[3](R.mods);R.ups.push(u[1]);sfx('ok');if(R.bonus){R.bonus=0;openUpgrade(R.organDone);return}R.leak=0;if(R.organDone)toOrgan();else enterNext()}
+/* between levels you pick the way in: the quiet one mends tissue, the hot one is fuller and pays an extra mutation */
+const ROUTES=[
+ ['CAPILLARY','The quiet way in. A normal level, and 12 tissue is repaired first.',0],
+ ['HOT ZONE','More germs, more mutants and an extra elite. Clear it for an extra mutation pick.',1]];
+function enterNext(){if(R.room<2&&R.rooms>0){S='route';sel=-1;banner=null}else beginRoom()}
+function takeRoute(r){if(!r)return;R.hot=r[2];if(!R.hot)R.tissue=Math.min(100,R.tissue+12);sfx('ok');beginRoom()}
+function drawRoute(){menuBG(org().song);shade(.7);HIT=[];const x0=colX(),w=colW();let y=Math.max(8,Math.round(H*.1));
+ txt(T,'CHOOSE A ROUTE',W/2,y,'#fff','center',F16,'#e2508a');y+=22;
+ txt(T,org().name+' level '+(R.room+1)+'/3 · Tissue '+Math.round(R.tissue)+'%',W/2,y,'#eadff2','center');y+=14;
+ txt(T,touchMode.on?'Tap twice to pick':'Pick a way in',W/2,y,'#ffd23f','center',FB);y+=14;const ch=clamp(Math.floor((H-y-8)/2),40,62);
+ ROUTES.forEach((r,i)=>{const yy=y+i*ch;HIT.push({x:x0,y:yy,w,h:ch-4,fn:()=>{if(sel===i)takeRoute(r);sel=i}});panel(x0,yy,w,ch-4,sel===i?'#3d2a5c':'rgba(42,29,62,.95)',sel===i?'#e2508a':r[2]?'#ff9a3c':'#5a4280');txt(T,r[0],x0+6,yy+5,r[2]?'#ff9a3c':'#56e39f','left',FB);wrap(T,r[1],w-12).slice(0,Math.floor((ch-20)/9)).forEach((l,j)=>txt(T,l,x0+6,yy+18+j*9,'#c9b8e6'))})}
 
 /* ---------- mayhem: mutant germs, mutations, events ---------- */
 /* some germs spawn mutated. Chance rises as the run goes on */
-function mutant(e){if(e.K.elite||e.K.boss||e.K.inv||e.friend||e.kind==='staphT'||e.kind==='staphC')return;const p=.05+R.oi*.03+R.room*.015+(room&&room.ev==='mutants'?.45:0);if(Math.random()>p)return;
+function mutant(e){if(e.K.elite||e.K.boss||e.K.inv||e.friend||e.kind==='staphT'||e.kind==='staphC')return;const p=.05+R.oi*.03+R.room*.015+(R.hot?.12:0)+(room&&room.ev==='mutants'?.45:0);if(Math.random()>p)return;
  e.mu=pick(['brute','sprint','sprint','bomb']);if(e.mu==='brute'){e.r*=1.9;e.hp*=7;e.max=e.hp}else if(e.mu==='bomb'){e.r*=1.3;e.hp*=2;e.max=e.hp}}
 function chase(e,dt){const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,sp=e.mu==='sprint'?92:e.mu==='brute'?22:e.mu==='bomb'?40:30,k=e.mu==='sprint'?3:1.4;e.vx+=(dx/d*sp-e.vx)*k*dt;e.vy+=(dy/d*sp-e.vy)*k*dt}
 function germAttack(e,dt){if(e.mu&&d2(e,P)<(P.r*.7+e.r)**2){dmgPlayer(e.mu==='brute'?7:5);if(e.mu==='sprint'){e.hp=0;kill(e,'shot')}return}
@@ -532,7 +544,7 @@ function startEvent(k){const v=EVS[k];room.ev=k;room.evLeft=v[2];room.evTick=0;b
 function sideGerm(){const s=Math.random()<.5?-1:1,y=CAM.y+rnd(H*.05,H*.8),x=s<0?Lx(y)+6:Rx(y)-6;if((x-P.x)**2+(y-P.y)**2<70*70)return;const e=spawn(wpick(org().mix),x,y);e.vx=-s*60;mutant(e)}
 function director(dt){if(R.odT>0){R.odT-=dt;if(R.odT<=0)R.od=null}
  if(room.cleared||room.mop)return;
- room.trickle-=dt;if(room.trickle<=0){room.trickle=1.1-R.oi*.12-R.room*.05;if(hostiles()<(LV.boss?22:70+R.oi*20))for(let i=0;i<(LV.boss?1:2+R.oi);i++)sideGerm()}
+ room.trickle-=dt;if(room.trickle<=0){room.trickle=(1.1-R.oi*.12-R.room*.05)*(R.hot?.75:1);if(hostiles()<(LV.boss?22:70+R.oi*20))for(let i=0;i<(LV.boss?1:2+R.oi);i++)sideGerm()}
  if(room.evLeft>0){room.evLeft-=dt;room.evTick-=dt;const k=room.ev;if(room.evTick<=0){
    if(k==='swarm'){room.evTick=.14;if(hostiles()<180){sideGerm();sideGerm()}}
    else if(k==='cascade'){room.evTick=.45;const l=E.filter(e=>!e.dead&&!e.friend&&!e.K.inv&&onS(e));if(l.length){const t=pick(l);ring(t.x,t.y,'#ffd23f',3,34,.35);shake=Math.max(shake,4);sfx('boom');for(const e of E)if(!e.dead&&!e.friend&&d2(e,t)<34*34){opsonize(e,4);hurt(e,4,'boom')}}}
@@ -645,9 +657,9 @@ function drawOrgan(){const o=org();menuBG(o.song);shade(.6);HIT=[];const x0=colX
  txt(T,'2 LEVELS, THEN '+o.bossName,W/2,y,'#a996c8','center');y+=11;
  txt(T,'CELL '+Math.ceil(P.hp)+'/'+P.max+' · RESERVE CELLS '+R.res+(R.abx?' · ANTIBIOTICS '+R.abx:''),W/2,y,'#eadff2','center');y+=11;
  if(R.ups.length)wrap(T,'UPGRADES: '+R.ups.join(', '),w).slice(0,2).forEach(l=>{txt(T,l,W/2,y,'#c9b8e6','center');y+=9});
- const bh=clamp(H-y-10,20,34);button(x0,Math.max(y+4,H-bh-8),w,bh,'ENTER '+o.place.toUpperCase(),()=>beginRoom(),true,bh>=26?'tap or press Space':null)}
+ const bh=clamp(H-y-10,20,34);button(x0,Math.max(y+4,H-bh-8),w,bh,'ENTER '+o.place.toUpperCase(),()=>enterNext(),true,bh>=26?'tap or press Space':null)}
 function drawUpgrade(){drawWorld();shade(.72);HIT=[];const x0=colX(),w=colW(),o=ORG[R.order[R.organDone?R.oi-1:R.oi]];let y=8;
- txt(T,R.organDone?o.name+' SAVED':'LEVEL CLEARED',W/2,y,'#fff','center',F16,'#e2508a');y+=20;
+ txt(T,R.bonus?'HOT ZONE BONUS':R.organDone?o.name+' SAVED':'LEVEL CLEARED',W/2,y,'#fff','center',F16,'#e2508a');y+=20;
  txt(T,'Tissue '+Math.round(R.tissue)+'% · Kills '+R.kills+' · Reserves '+R.res,W/2,y,'#eadff2','center');y+=10;
  if(room&&room.left&&(room.left.leak||room.left.pen))txt(T,'Germs that slipped past: '+room.left.leak,W/2,y,'#ff9a3c','center');y+=10;
  if(R.organDone){txt(T,'Memory cells stored for '+o.full.split(' ')[0],W/2,y,'#4ec3ff','center');y+=10;if(R.unlocks.length){txt(T,'UNLOCKED: '+R.unlocks.map(u=>CELLS[u].name).join(', '),W/2,y,'#56e39f','center');y+=10}}
@@ -683,13 +695,13 @@ function drawHow(){menuBG('skin');shade(.8);HIT=[];const[t,ls]=HOW[howPage],x0=c
 
 /* ---------- menu keys ---------- */
 function menuKeys(){const up=E1('ArrowUp','KeyW','GUp'),dn=E1('ArrowDown','KeyS','GDown'),ok=E1('Enter','Space','GA'),back=E1('Escape','Backspace','GB');
- const n={title:5,select:4,upgrade:3,pause:2,end:1,codex:CX.length,organ:1,howto:1}[S]||1;
+ const n={title:5,select:4,upgrade:3,route:2,pause:2,end:1,codex:CX.length,organ:1,howto:1}[S]||1;
  if(S==='howto'){if(E1('ArrowRight','KeyD','GRight')||ok){if(howPage<HOW.length-1)howPage++;else{S='title';sel=2}sfx('ui')}if(E1('ArrowLeft','KeyA','GLeft')||back){if(howPage)howPage--;else{S='title';sel=2}sfx('ui')}return}
  if(up){sel=(sel-1+n)%n;sfx('ui')}if(dn){sel=(sel+1)%n;sfx('ui')}
  if(back){if(S==='select'||S==='codex'){S='title';sel=0;sfx('ui')}else if(S==='pause')S='play'}
  if(ok){sfx('ok');if(S==='title')[()=>{S='select';sel=0},()=>{S='codex';sel=0},()=>{S='howto';howPage=0},toggleMute,toggleAuto][sel]();
   else if(S==='select'){const k=CORDER[sel];if(save.unl[k])startRun(k)}
-  else if(S==='organ')beginRoom();else if(S==='upgrade')takeUpgrade(upChoices[sel]);else if(S==='pause')sel===0?S='play':endRun(false,'Run abandoned');else if(S==='end'){S='title';sel=0}}
+  else if(S==='organ')enterNext();else if(S==='route')takeRoute(ROUTES[sel]);else if(S==='upgrade')takeUpgrade(upChoices[sel]);else if(S==='pause')sel===0?S='play':endRun(false,'Run abandoned');else if(S==='end'){S='title';sel=0}}
  if(E1('KeyM','GY'))toggleMute()}
 
 /* ---------- loop ---------- */
@@ -703,7 +715,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;mus
  if(!frozen)for(const k in edge)delete edge[k];
  $('share').style.display=S==='title'?'':'none';
  T.save();if(shake>0&&S==='play'){T.translate(Math.round(rnd(-shake,shake)*.4),Math.round(rnd(-shake,shake)*.4));shake=Math.max(0,shake-dt*30)}
- if(S==='title')drawTitle();else if(S==='select')drawSelect();else if(S==='organ')drawOrgan();else if(S==='play'){drawWorld();T.restore();T.save();if(flashT>0){T.fillStyle='rgba(255,255,255,'+Math.min(.45,flashT*2)+')';T.fillRect(0,0,W,H)}drawHUD();drawToast();drawTouch();drawBanner()}else if(S==='upgrade')drawUpgrade();else if(S==='pause')drawPause();else if(S==='end')drawEnd();else if(S==='codex')drawCodex();else if(S==='howto')drawHow();
+ if(S==='title')drawTitle();else if(S==='select')drawSelect();else if(S==='organ')drawOrgan();else if(S==='play'){drawWorld();T.restore();T.save();if(flashT>0){T.fillStyle='rgba(255,255,255,'+Math.min(.45,flashT*2)+')';T.fillRect(0,0,W,H)}drawHUD();drawToast();drawTouch();drawBanner()}else if(S==='upgrade')drawUpgrade();else if(S==='route')drawRoute();else if(S==='pause')drawPause();else if(S==='end')drawEnd();else if(S==='codex')drawCodex();else if(S==='howto')drawHow();
  if(S!=='play')drawBanner();T.restore();requestAnimationFrame(frame)}
 /* canvas pixels per unit (ART.PX) is chosen so each canvas pixel covers a whole number of screen pixels */
 function fit(){const vw=innerWidth,vh=innerHeight,dpr=devicePixelRatio||1;let s=Math.max(1.5,Math.min(vw/300,vh/240));s=Math.floor(s*2)/2;if(vw/s>480)s=vw/480;W=Math.ceil(vw/s);H=Math.ceil(vh/s);SC=s;
