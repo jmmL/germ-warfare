@@ -114,8 +114,34 @@ function germ(c,e){const k=e.kind,x=e.x,y=e.y,fl=e.hit>(e.K.elite||e.K.boss?.045
  else if(k==='ser3'){const d=dirOf(e.a)%8,ops=e.ops>0,b=Math.max(0,Math.min(2,Math.floor(e.hp/e.max*3)));im=bake(['s3',d,b,ops?1:0,fl?1:0].join(),34,34,fl,p=>{const a=angOf(d);capsuleBody(p,15,ops,(b+.5)/3,fl);for(const s of[-1,1])p.ell(...turn(a,s*4.6,0),5,3.8,a,DIP);p.disc(0,0,1.7,{fill:'#d8ff3a',line:'#2f4a00'})})}
  else if(k==='r027'){const d=dirOf(e.a),f=frameOf(e.t,12,3);im=bake(['r0',d,f,fl?1:0].join(),48,48,fl,p=>{const a=angOf(d);flagella(rotated(p,a),6,-11,4.4,4.5,5,2.3,1.4,f/3*TAU,'#8a1446');
    p.capsule(0,0,8,5,a,{fill:'#b01050',shade:'#720833',light:'#f0508c',line:'#2a0112'});for(const s of[-1,1])p.disc(...turn(a,s*8.5,0),1.9,{fill:'#ffa024',line:'#4a2000'})})}
- else return false;
+ else if(!variety(c,e,fl))return false;
+ else return true;
  put(c,im,x,y);return true}
+
+/* ---------- the odd ones out: viruses, rods, fungi, a spirochaete, a worm ---------- */
+function variety(c,e,fl){const k=e.kind,x=e.x,y=e.y,F=fl?1:0;let im;
+ if(k==='adeno'){const f=frameOf(e.t,10,4);shadow(c,x,y,3.5);im=bake(['ad',f,F].join(),13,13,fl,p=>{const o={fill:'#14c4ae',shade:'#067d70',light:'#a8fff0',line:'#022f2a'};
+   for(let i=0;i<6;i++){const a=i/6*TAU+f*TAU/24,cx=Math.cos(a)*5,cy=Math.sin(a)*5;p.line(0,0,cx,cy,.6,'#022f2a');p.disc(cx,cy,.8,{fill:'#d8fff7',line:'#022f2a'})}
+   p.fill(0,0,3.4,(dx,dy,pad)=>{const a=Math.atan2(dy,dx)-f*TAU/24,s=TAU/6,q=a-s*Math.floor(a/s)-s/2;return(Math.hypot(dx,dy)*Math.cos(q)/(3+pad))**2},o)})}
+ else if(k==='pseudo'){const d=dirOf(e.a),f=frameOf(e.t,e.st?22:10,3);shadow(c,x,y,5);im=bake(['ps',d,f,F].join(),32,32,fl,p=>{const a=angOf(d);flagella(rotated(p,a),1,-6,0,0,5,1.8,1.6,f/3*TAU,'#14602f');
+   p.capsule(0,0,4.2,3,a,{fill:'#35c46a',shade:'#157a3c',light:'#c4ffb0',line:'#04290f'});for(const[u,v]of[[-2.4,-.8],[.6,1],[2.8,-.6]])p.disc(...turn(a,u,v),.8,{fill:'#0f8f9a'})})}
+ else if(k==='candida'){const f=frameOf(e.t,3,4),red=e.st===1&&Math.floor(e.stt*12)%2;shadow(c,x,y,7);im=bake(['ca',f,F,red?1:0].join(),26,26,fl,p=>{const o={fill:red?'#ff6a4a':'#f2ab2c',shade:'#b9700a',light:'#ffe6a0',line:'#3f2200'},s=1+Math.sin(f/4*TAU)*.08;
+   p.ell(5.4,-4.6,3.4*s,2.9*s,-.7,o);p.ell(-6,3.8,2.6/s,2.2/s,-.6,o);p.ell(0,0,6.8*s,6/s,.5,o);p.disc(1.4,1,2.1,{fill:'#a85d0a',light:'#e59a30',line:'#5a3000'});p.disc(-2.6,-2,.9,{fill:'#fff3c4'})})}
+ else if(k==='borrelia'){const d=dirOf(e.a),f=frameOf(e.t,14,4);shadow(c,x,y,4);im=bake(['bo',d,f,F].join(),32,32,fl,p=>{const a=angOf(d);
+   for(const[w,col]of[[3.6,'#0a1b4a'],[2.2,fl?WHITE:'#4a82ee'],[.6,fl?WHITE:'#cfe2ff']]){let px,py;for(let i=0;i<=16;i++){const u=-12+i*1.5,v=Math.sin(i*.95+f/4*TAU)*3.2*(i<2||i>14?.5:1),[nx,ny]=turn(a,u,v);if(i)p.line(px,py,nx,ny,w,col);px=nx;py=ny}}})}
+ else if(k==='asper'){const f=frameOf(e.t,4,4);shadow(c,x,y,7.5);im=bake(['as',f,F].join(),26,26,fl,p=>{
+   for(let i=0;i<13;i++){const a=i/13*TAU+f*TAU/52,r=8.4+(i%2)*1.4;p.line(0,0,Math.cos(a)*r,Math.sin(a)*r,1,'#2c4208');p.disc(Math.cos(a)*r,Math.sin(a)*r,1.7,{fill:'#b4d850',shade:'#6f9a2a',line:'#1d3005'})}
+   p.disc(0,0,6,{fill:'#6f9a2a',shade:'#44650f',light:'#d0ee7a',line:'#1d3005'});for(const[u,v]of clusterPts(7,3,5))p.disc(u*.8,v*.8,1,{fill:'#e2f59a'})})}
+ else if(k==='epider'){const f=frameOf(e.t,3,4);shadow(c,x,y,6.5);im=bake(['ep',f,F].join(),24,24,fl,p=>{p.blob(0,0,8,q=>8*(1+.12*Math.sin(5*q+f/4*TAU)),{fill:'#b8f0f4',shade:'#6fc4d4',light:'#f0feff',line:'#0d5566'});
+   for(const[u,v]of clusterPts(5,3.6,8))p.disc(u,v,2.4,{fill:'#f6f4ff',shade:'#a9a4d8',light:'#ffffff',line:'#2b2a6e'})})}
+ else if(k==='worm'){const skin={fill:'#ea8f5c',shade:'#a94f28',light:'#ffd2a8',line:'#3d1503'},T=e.trail||[];
+   for(let i=T.length-1;i>=0;i--){const rr=Math.round((5.6-i*.34)*2)/2;shadow(c,T[i].x,T[i].y,rr);put(c,bake(['ws',rr,i%2,F].join(),rr*2+4,rr*2+4,fl,p=>p.disc(0,0,rr,i%2?skin:{...skin,fill:'#d9774a'})),T[i].x,T[i].y)}
+   const d=dirOf(e.a),f=frameOf(e.t,7,2);shadow(c,x,y,7);im=bake(['wh',d,f,F].join(),22,22,fl,p=>{const a=angOf(d);p.disc(0,0,6.8,skin);p.ell(...turn(a,3.6,0),2.8,f?3.6:2.6,a,{fill:'#7a0f1e',line:'#2a0006'});
+    for(const s of[-1,1]){p.line(...turn(a,4.6,s*2.6),...turn(a,6.4,s*.6),1,'#fff6e0');p.disc(...turn(a,-.4,s*3.4),1.2,{fill:'#1a0802'})}})}
+ else return false;
+ put(c,im,x,y);
+ if(e.max>30&&e.hp<e.max){const w=20,x0=Math.round(x-w/2),y0=Math.round(y-e.r-7);c.fillStyle='#2b1446';c.fillRect(x0-1,y0-1,w+2,4);c.fillStyle='#ff4a8a';c.fillRect(x0,y0,Math.round(w*Math.max(0,e.hp/e.max)),2)}
+ return true}
 
 /* ---------- shots and pickups ---------- */
 function bullet(c,b){let im;
