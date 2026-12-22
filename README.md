@@ -9,7 +9,7 @@ bacteria, elite strains and boss colonies. Further in you meet viruses, fungi,
 a spirochaete and a hookworm, each attacking in its own way. An elite drops a random
 mutation to take or leave, you choose an adaptation and a route between levels,
 some mutation pairs fuse into combos, a long kill chain fires you up, and every
-run earns stem cells for permanent upgrades. Expect mutant germs and sudden
+run earns memory T cells for permanent upgrades. Expect mutant germs and sudden
 crises on the way. A roguelite with an Immunopedia of
 immunology facts. A game, not medical advice.
 

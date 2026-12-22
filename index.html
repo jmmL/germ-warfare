@@ -87,10 +87,10 @@ const CX=[
  ['plasma','cell','Plasma cell','A B cell turned antibody factory, releasing thousands of antibodies every second. Look for the off-centre "clock-face" nucleus and pale halo beside it. Early antibodies are IgM; class switching later gives tighter-binding IgG.'],
  ['helper','cell','Helper T cell','CD4+ T cells do not kill germs themselves. Th17 helpers release IL-17, which makes tissue cells pour out chemokines that summon neutrophils. Memory Th17 cells live in skin and gut, ready to act fast.'],
  ['staph','germ','Staph. aureus','Gram-positive cocci in grape-like clusters. Carried harmlessly in the nose by about 30% of people, but a leading cause of skin and wound infections. It cannot swim: it spreads by dividing.'],
- ['staphT','germ','Leukocidins','S. aureus toxins such as PVL assemble into pores in white-cell membranes, killing neutrophils and macrophages. Staph with a red halo fire them: dodge the rings.'],
+ ['staphT','germ','Leukocidins','S. aureus toxins such as PVL assemble into pores in white-cell membranes, killing neutrophils and macrophages. Some of the Staph here fire them in bursts.'],
  ['staphC','germ','Coagulase','S. aureus hijacks your clotting system to spin fibrin walls around itself. This helps build an abscess that shields the bacteria from immune cells. Shoot through the walls.'],
- ['protA','germ','Protein A','A S. aureus surface protein that grabs antibodies by their tail (the Fc end), so they stick on backwards and cannot flag the bacterium for phagocytes. Antibody tags on Staph wear off fast.'],
- ['pneumo','germ','Strep. pneumoniae','Lancet-shaped pairs of cocci and a major cause of pneumonia. A slimy polysaccharide capsule stops phagocytes gripping it until it is tagged with antibody or complement. Pneumococcal vaccines target this capsule.'],
+ ['protA','germ','Protein A','A S. aureus surface protein that grabs antibodies by their tail (the Fc end), so they stick on backwards and cannot flag the bacterium for phagocytes. Antibody coats on Staph wear off fast.'],
+ ['pneumo','germ','Strep. pneumoniae','Lancet-shaped pairs of cocci and a major cause of pneumonia. A slimy polysaccharide capsule stops phagocytes gripping it until it is opsonised with antibody or complement. Pneumococcal vaccines target this capsule.'],
  ['pneumoL','germ','Pneumolysin','A toxin released mostly when pneumococci burst. It punches holes in lung and immune cells. Bacteria swallowed whole by a phagocyte cannot spill it, so eating beats shooting.'],
  ['cdiff','germ','C. difficile','A motile, spore-forming rod that lives without oxygen. It usually takes hold after antibiotics wipe out normal gut bacteria, and is a leading cause of antibiotic-linked diarrhoea.'],
  ['spore','germ','Spores','Dormant, armoured shells that survive drying, alcohol and antibiotics. They germinate when they sense certain bile acids in the gut. Bullets bounce off, but macrophages can swallow them.'],
@@ -100,17 +100,17 @@ const CX=[
  ['dia','idea','Recruitment','Chemokines such as IL-8 draw neutrophils out of the blood. They roll along the vessel wall, stick, then squeeze between vessel cells into the tissue.'],
  ['inf','idea','Inflammation','It opens blood vessels so cells and proteins can reach an infection, but swelling, enzymes and oxidants also destroy tissue. Much of the damage in many infections comes from the immune response itself.'],
  ['fever','idea','Fever','Above 50% inflammation, IL-1, IL-6 and TNF reset the brain\'s thermostat. Heat slows the growth of some microbes and speeds up some immune cells.'],
- ['ops','idea','Opsonisation','Tagging a microbe with antibody or complement C3b so phagocytes can grab and eat it. Vital against encapsulated bacteria. Tagged germs sparkle gold.'],
- ['comp','idea','Complement','More than 30 blood proteins that work as a cascade. C3b tags microbes and C5a calls in neutrophils. Inflamed vessels leak plasma, which brings complement into tissue. Its pore (MAC) mainly kills gram-negative bacteria.'],
+ ['ops','idea','Opsonisation','Coating a microbe with antibody or complement C3b so phagocytes can grab and eat it. Vital against encapsulated bacteria.'],
+ ['comp','idea','Complement','More than 30 blood proteins that work as a cascade. C3b opsonises microbes and C5a calls in neutrophils. Inflamed vessels leak plasma, which brings complement into tissue. Its pore (MAC) mainly kills gram-negative bacteria.'],
  ['adapt','idea','Adaptive immunity','Dendritic cells carry germ fragments (antigen) to lymph nodes, where matching T and B cells multiply. A first response takes about a week (sped up here). Then antibodies arrive in waves.'],
  ['memory','idea','Immune memory','Memory B and T cells answer a repeat infection within hours, not days. How well memory protects varies: strong for the pneumococcal capsule, partial against C. difficile toxins, weak for S. aureus.'],
  ['net','idea','NETs','Neutrophil extracellular traps: the neutrophil casts out its own DNA, studded with antimicrobial proteins, as a sticky web. The cell usually dies doing it.'],
  ['abx','idea','Antibiotics','They kill or stop bacteria, never viruses. They also wipe out friendly gut bacteria, and any survivors carrying resistance genes take over.'],
- ['chemo','idea','Chemotaxis','White cells sprint up chemical gradients. Neutrophils follow IL-8 (CXCL8) and bacterial peptides such as fMLP, crawling at up to about 20 micrometres a minute: fast for a cell. Your DASH is a burst of it.'],
+ ['chemo','idea','Chemotaxis','White cells sprint up chemical gradients. Neutrophils follow IL-8 (CXCL8) and bacterial peptides such as fMLP, crawling at up to about 20 micrometres a minute: fast for a cell. Your dash is a burst of it.'],
  ['mrsa','germ','MRSA','Methicillin-resistant Staphylococcus aureus. A swapped-in gene (mecA) makes a penicillin-binding protein that beta-lactam drugs cannot block. Your antibiotics do nothing to it: only the immune system can clear it.'],
- ['ser3','germ','Serotype 3','A pneumococcus wrapped in an unusually thick, slimy capsule. It resists phagocytosis so well that it causes some of the most severe pneumonia. Tag it with antibody or C3b first, or it barely feels your hits.'],
+ ['ser3','germ','Serotype 3','A pneumococcus wrapped in an unusually thick, slimy capsule. It resists phagocytosis so well that it causes some of the most severe pneumonia. Opsonise it with antibody or C3b first, or it barely feels your hits.'],
  ['r027','germ','Ribotype 027','A hypervirulent C. difficile strain behind hospital outbreaks. It makes far more toxin A and B, plus an extra binary toxin, and sporulates heavily: kill it and its spores scatter.'],
- ['resist','idea','Resistance','Mutations and swapped genes let some bacteria survive a drug, and every course selects for them. Resistant germs here have a red ring and double health.'],
+ ['resist','idea','Resistance','Mutations and swapped genes let some bacteria survive a drug, and every course selects for them. Resistant germs take twice the killing.'],
 ];
 CX.push(...GERMS.CX);
 const CXK={};CX.forEach(c=>CXK[c[0]]=c);
@@ -122,8 +122,8 @@ const UPS=[
  ['mac1','Mac-1 integrin','+15% speed. Grip the tissue matrix and crawl faster.',m=>m.spd*=1.15],
  ['il10','IL-10','Inflammation fades 50% faster. A calming, anti-inflammatory cytokine.',m=>m.infD*=1.5],
  ['lacto','Lactoferrin','Germs divide 35% slower. Locks away the iron bacteria need.',m=>m.div*=1.35],
- ['c3','Complement C3','30% of your hits tag germs with C3b.',m=>m.c3+=.3],
- ['fc','Fc receptors','+60% damage to tagged germs. A better grip on antibody.',m=>m.fc*=1.6],
+ ['c3','Complement C3','30% of your hits opsonise germs with C3b.',m=>m.c3+=.3],
+ ['fc','Fc receptors','+60% damage to opsonised germs. A better grip on antibody.',m=>m.fc*=1.6],
  ['dc','Dendritic cells','+50% antigen collected. Faster route to adaptive immunity.',m=>m.ag*=1.5],
  ['il8','IL-8 (CXCL8)','A neutrophil ally arrives every 12s.',m=>m.il8++],
  ['csf','Colony-stimulating factor','+1 reserve cell. Bone marrow ramps up production.',m=>R.res++],
@@ -174,14 +174,14 @@ function drEnemy(c,e){if(e.K&&e.K.elite){drElite(c,e);return}
  if(e.ops>0)opsDots(c,e,e.K.boss?e.r+(e.kind==='pboss'?11:5):e.r+3)}
 function seen(k){if(!CXK[k])return;if(!save.codex[k]){save.codex[k]=1;persist();tick.push(k)}}
 
-/* ---------- stem cells: permanent upgrades, bought between runs (saved as save.marrow) ---------- */
-const COIN='STEM CELLS';
+/* ---------- memory T cells: permanent upgrades, bought between runs (saved as save.marrow) ---------- */
+const COIN='MEMORY T CELLS';
 const PERKS=[
- ['hp','Hardy membranes','+10% max health a rank.',[3,6,10]],
+ ['hp','Hardy stem cells','+10% max health a rank.',[3,6,10]],
  ['dmg','Trained granules','+8% damage a rank.',[4,8,12]],
- ['res','Deep reserves','+1 reserve cell a rank.',[5,10]],
- ['mend','Stronger barrier','Germs that slip past do 20% less harm a rank.',[3,6,9]],
- ['head','Head start','Every run begins with a random mutation.',[15]]];
+ ['res','Marrow reserve','+1 reserve cell a rank.',[5,10]],
+ ['mend','Tight junctions','Germs that slip past do 20% less harm a rank.',[3,6,9]],
+ ['head','Hypermutation','Every run begins with a random mutation.',[15]]];
 const rank=k=>save.perk[k]||0;
 function buyPerk(i){const p=PERKS[i],r=rank(p[0]),cost=p[3][r];if(cost===undefined||save.marrow<cost)return;save.marrow-=cost;save.perk[p[0]]=r+1;persist();sfx('adapt')}
 
@@ -189,7 +189,7 @@ function buyPerk(i){const p=PERKS[i],r=rank(p[0]),cost=p[3][r];if(cost===undefin
 const CELLS={
  neut:{name:'Neutrophil',hp:55,spd:108,r:7,rate:.065,res:3,scd:4.5,spec:'NETosis',btn:'NET',sdesc:'Cast a web of DNA that snares and poisons germs where you aim.',desc:'Fast, short-lived first responder. Rapid granule fire.',lock:'Unlocked',dr:drNeut,phago:1,rng:115},
  macro:{name:'Macrophage',hp:100,spd:84,r:10,rate:.16,res:2,scd:2.2,spec:'Engulf',btn:'ENGULF',sdesc:'Lunge and swallow germs whole. Heals you.',desc:'Slow tank. Heavy lysosomes pierce through swarms.',lock:'Beat any boss',dr:drMac,phago:1,rng:96},
- plasma:{name:'Plasma cell',hp:60,spd:96,r:7,rate:.12,res:2,scd:4.5,spec:'Complement',btn:'C3B',sdesc:'Tags every germ near you, so you hit them harder, and calls 2 neutrophils.',desc:'Antibody spray that opsonises. IgM, then a wider IgG fan.',lock:'Beat 2 different bosses',dr:drPlasma,rng:82},
+ plasma:{name:'Plasma cell',hp:60,spd:96,r:7,rate:.12,res:2,scd:4.5,spec:'Complement',btn:'C3B',sdesc:'Opsonises every germ near you, so you hit them harder, and calls 2 neutrophils.',desc:'Antibody spray that opsonises. IgM, then a wider IgG fan.',lock:'Beat 2 different bosses',dr:drPlasma,rng:82},
  helper:{name:'Helper T',hp:50,spd:104,r:6,rate:.26,res:2,scd:6,spec:'IL-17 surge',btn:'IL-17',sdesc:'Calls 2 neutrophils. All your helpers move faster and hit harder for 6s.',desc:'Commander. IL-17 pulses steer a neutrophil squad.',lock:'Win a run',dr:drLym,rng:88},
 };
 const CORDER=['neut','macro','plasma','helper'];
@@ -203,7 +203,7 @@ const KD={
  spore:{hp:1,r:2.6,inv:1,germ:4},
  comm:{hp:3,r:3,friend:1},
  mrsa:{hp:200,r:10,elite:1,name:'MRSA',sub:'DRUGS WON\'T WORK'},
- ser3:{hp:80,r:9,elite:1,cap:1,name:'SEROTYPE 3',sub:'TAG IT FIRST'},
+ ser3:{hp:80,r:9,elite:1,cap:1,name:'SEROTYPE 3',sub:'OPSONISE IT FIRST'},
  r027:{hp:200,r:9,elite:1,spd:30,name:'RIBOTYPE 027',sub:'SPORES ON DEATH'},
  abscess:{hp:1000,r:16,boss:1,tox:.25},
  pboss:{hp:430,r:14,boss:1,cap:1,tox:.25},
@@ -214,9 +214,9 @@ const ORG={
  skin:{elite:'mrsa',name:'SKIN',place:'Dermal wound',full:'Staphylococcus aureus',gk:'staph',song:'skin',flow:12,mix:[['staph',12],['staphT',1]],pats:['line','vee','blob','column','sides','shooters','coag'],boss:'abscess',bossName:'THE ABSCESS',
   brief:['A splinter has pushed','Staphylococcus aureus under the skin.','Fight up the wound track. Germs that','drift past you invade the dermis.']},
  lung:{elite:'ser3',name:'LUNGS',place:'Alveoli',full:'Streptococcus pneumoniae',gk:'pneumo',song:'lung',flow:9,mix:[['pneumo',8],['pneumoL',2.5]],pats:['line','vee','blob','rain','sides','burst'],boss:'pboss',bossName:'CAPSULE COLONY',
-  brief:['Pneumococci have slipped down the','airways into the air sacs. Capsules','halve your damage until germs are','tagged (opsonised).']},
+  brief:['Pneumococci have slipped down the','airways into the air sacs. Capsules','shrug off half your attack until the','germs are opsonised.']},
  gut:{elite:'r027',name:'GUT',place:'Colon',full:'Clostridioides difficile',gk:'cdiff',song:'gut',flow:14,mix:[['cdiff',8],['spore',1.5]],pats:['blob','pack','rain','sides','spores','line'],boss:'cboss',bossName:'TOXIN BLOOM',
-  brief:['After antibiotics, C. diff spores are','waking in the colon. Green spores are','armoured until they hatch. The pale','peach bacteria are friendly: keep them.']},
+  brief:['After antibiotics, C. diff spores are','waking in the colon. Spores stay armoured','until they germinate. Your own gut','flora are allies: spare them.']},
 };
 const MEMSTR={staph:45,pneumo:100,cdiff:50};
 const LOOK={
@@ -670,7 +670,7 @@ function drawTitle(){menuBG('skin');shade(.25);HIT=[];const ty=Math.max(10,Math.
  txt(T,'an immune system roguelite',W/2,ty+64,'#ffd23f','center',F8,'#2b1c40');const y0=ty+78,rh=clamp(Math.floor((H-y0-20)/6),15,30),x0=colX(),w=colW(),known=Object.keys(save.codex).length;
  [['START RUN',()=>{S='select';sel=0}],[COIN,()=>{S='marrow';sel=0},save.marrow+' to spend'],['IMMUNOPEDIA',()=>{S='codex';sel=0},known+'/'+CX.length+' entries'],['HOW TO PLAY',()=>{S='howto';howPage=0}],['SOUND: '+(save.mute?'OFF':'ON'),toggleMute],['AUTO-AIM: '+(save.auto?'ON':'OFF'),toggleAuto,'fires at the nearest germ']]
   .forEach((it,i)=>button(x0,y0+i*rh,w,rh-3,it[0],()=>{sel=i;it[1]()},sel===i,rh>=24?it[2]:null));
- txt(T,(!AC||AC.state!=='running')&&!save.mute?'Tap or press a key for sound':'BEST '+(save.hi||0)+' · RUNS '+save.runs+' · WINS '+save.wins+' · MEMORY '+Object.keys(save.mem).length+'/3',W/2,H-12,'#eadff2','center',F8,'#2b1c40')}
+ txt(T,(!AC||AC.state!=='running')&&!save.mute?'Tap or press a key for sound':'BEST '+(save.hi||0)+' · RUNS '+save.runs+' · WINS '+save.wins+' · IMMUNITY '+Object.keys(save.mem).length+'/3',W/2,H-12,'#eadff2','center',F8,'#2b1c40')}
 function toggleAuto(){save.auto=save.auto?0:1;persist()}
 function toggleMute(){save.mute=save.mute?0:1;persist();if(MG)MG.gain.value=save.mute?0:.6}
 function drawSelect(){menuBG('lung');shade(.55);HIT=[];const k=CORDER[sel],C=CELLS[k],ok=save.unl[k],side=H<300&&W>=400,x0=side?6:colX(),w=side?W-150:colW();txt(T,'CHOOSE YOUR CELL',W/2,6,'#ffd0e4','center',FB);
@@ -698,7 +698,7 @@ function drawUpgrade(){drawWorld();shade(.72);HIT=[];const x0=colX(),w=colW(),o=
  txt(T,R.bonus?'HOT ZONE BONUS':R.organDone?o.name+' SAVED':'LEVEL CLEARED',W/2,y,'#fff','center',F16,'#e2508a');y+=20;
  txt(T,'Tissue '+Math.round(R.tissue)+'% · Kills '+R.kills+' · Reserves '+R.res,W/2,y,'#eadff2','center');y+=10;
  if(room&&room.left&&(room.left.leak||room.left.pen))txt(T,'Germs that slipped past: '+room.left.leak,W/2,y,'#ff9a3c','center');y+=10;
- if(R.organDone){txt(T,'Memory cells stored for '+o.full.split(' ')[0],W/2,y,'#4ec3ff','center');y+=10;if(R.unlocks.length){txt(T,'UNLOCKED: '+R.unlocks.map(u=>CELLS[u].name).join(', '),W/2,y,'#56e39f','center');y+=10}}
+ if(R.organDone){txt(T,'Memory B cells stored for '+o.full.split(' ')[0],W/2,y,'#4ec3ff','center');y+=10;if(R.unlocks.length){txt(T,'UNLOCKED: '+R.unlocks.map(u=>CELLS[u].name).join(', '),W/2,y,'#56e39f','center');y+=10}}
  txt(T,touchMode.on?'Tap twice to pick':'Pick an adaptation',W/2,y+2,'#ffd23f','center',FB);y+=14;const ch=clamp(Math.floor((H-y-6)/3),30,46);
  upChoices.forEach((u,i)=>{const yy=y+i*ch;HIT.push({x:x0,y:yy,w,h:ch-4,fn:()=>{if(sel===i)takeUpgrade(u);sel=i}});panel(x0,yy,w,ch-4,sel===i?'#3d2a5c':'rgba(42,29,62,.95)',sel===i?'#e2508a':MUTK[u[0]]?'#ff5fcf':'#5a4280');txt(T,u[1].toUpperCase(),x0+6,yy+4,sel===i?'#ffd0e4':'#eadff2','left',FB);if(completes(u))txt(T,'COMBO!',x0+w-6,yy+4,'#ffd23f','right',FB);wrap(T,u[2],w-12).slice(0,Math.floor((ch-18)/9)).forEach((l,j)=>txt(T,l,x0+6,yy+15+j*9,'#c9b8e6'))})}
 /* ---------- how to set off each special, for whatever you are playing with ---------- */
@@ -711,7 +711,7 @@ let pausePage=0,pausePages=1,quitArm=false;
 function pauseGame(){S='pause';sel=0;pausePage=0;quitArm=false}
 function quitRun(){if(quitArm){endRun(false,'Run abandoned');return}quitArm=true;sel=1}
 function turnPage(d){pausePage=(pausePage+d+pausePages)%pausePages}
-const PASSIVE={neut:'Eats small germs you touch. Germs with capsules must be tagged first.',macro:'Eats small germs you touch. Germs with capsules must be tagged first. Calls a neutrophil every 12s.',plasma:'Every shot tags germs with antibody, so they take more damage.',helper:'A neutrophil joins your squad every 2s. Your shots steer them.'};
+const PASSIVE={neut:'Eats small germs you touch. Germs with capsules must be opsonised first.',macro:'Eats small germs you touch. Germs with capsules must be opsonised first. Calls a neutrophil every 12s.',plasma:'Every shot opsonises germs with antibody, so they take more damage.',helper:'A neutrophil joins your squad every 2s. Your shots steer them.'};
 /* each section is a heading and a list of entries: [name, text, name colour] */
 function pauseSections(){const C=CELLS[R.cell],M=R.mods;
  const cell=[[C.name.toUpperCase(),C.desc,'#ffd0e4'],
@@ -774,11 +774,11 @@ function drawCodex(){menuBG('gut');shade(.82);HIT=[];const e=CX[sel],ok=save.cod
 const HOW=[
  ['THE GOAL',['You are one immune cell inside a','patient. Each run visits 3 tissues in','random order: 2 levels, then a boss.','Fight up each level to the exit. Germs','that drift past the bottom invade the','tissue. Keep killing to build a CHAIN:','every 25 kills raises your score','multiplier. Getting hit resets it.']],
  ['CONTROLS',['WASD / left stick: move','Mouse (hold), arrows or right stick:','  aim and fire. Dots show your range.','SHIFT / LB: dash through bullets','SPACE / right-click / A: special','E / X: antibiotic    P / START: pause','Touch: left thumb moves, right thumb','aims. Tap the buttons for special,','  dash and antibiotics: your fire','  carries on while you do.']],
- ['READING THE SCREEN',['Dark outline = a target. Pale peach =','friendly gut flora. Leave those be.','White dot in your cell: your hitbox.','Red, orange and green dots: toxins.','Pulsing red halo: about to fire.','White halo: a capsule. Fades as hit.','Gold: tagged (opsonised), +50% damage.','Grey-green spores: hatch, then shoot.']],
+ ['READING THE SCREEN',['Dark outline = a target. Pale peach =','friendly gut flora. Leave those be.','White dot in your cell: your hitbox.','Red, orange and green dots: toxins.','Pulsing red halo: about to fire.','White halo: a capsule. Fades as hit.','Gold: opsonised, +50% damage.','Grey-green spores: hatch, then shoot.']],
  ['INFLAMMATION',['Firing, specials, allies and germs on','screen all raise INFLAM.','Over 50%: FEVER. Germs divide slower','  and you hit harder.','Over 75%: SWELLING. Tissue takes','  damage, gut flora die off.','100%: CYTOKINE STORM. Big tissue hit.','Inflamed vessels leak C3 pickups.']],
  ['ELITES AND DASHING',['Midway through each level an elite','strain arrives and drops a mutation','when it dies. Red shapes warn of big','hits: get out, find the gap, or DASH','straight through them.','Ringed germs are mutants: purple','splits, red charges you, orange','explodes. DNA drops are power-ups.']],
- ['ROUTES AND REWARDS',['Between levels, pick a route. The hot','zone is harder and pays an extra','mutation. Some mutation pairs fuse','into combos. Chain x3 fires you up,','x5 sends you on a rampage. Every run','earns stem cells: spend them on the','title screen for permanent upgrades.']],
- ['ADAPTIVE IMMUNITY',['Some kills drop blue ANTIGEN. Collect','it to fill the meter. When full, T cell','help (+25% damage) and antibody waves','arrive and tag germs (they turn gold).','Tagged germs can be eaten even if','they have a capsule. Beat a boss to','store immune memory for future runs.','Facts are real; timings are sped up.']],
+ ['ROUTES AND REWARDS',['Between levels, pick a route. The hot','zone is harder and pays an extra','mutation. Some mutation pairs fuse','into combos. Chain x3 fires you up,','x5 sends you on a rampage. Every run','earns memory T cells: spend them on','title screen for permanent upgrades.']],
+ ['ADAPTIVE IMMUNITY',['Some kills drop blue ANTIGEN. Collect','it to fill the meter. When full, T cell','help (+25% damage) and antibody waves','arrive, opsonising germs.','Opsonised germs can be eaten even if','they have a capsule. Beat a boss to','store immune memory for future runs.','Facts are real; timings are sped up.']],
 ];
 function drawHow(){menuBG('skin');shade(.8);HIT=[];const[t,ls]=HOW[howPage],x0=colX(),w=colW();txt(T,t,W/2,10,'#fff','center',F16,'#e2508a');ls.forEach((l,i)=>txt(T,l,x0+4,36+i*11,'#eadff2'));txt(T,(howPage+1)+'/'+HOW.length,W/2,H-46,'#a996c8','center');
  const bw=(w-6)/2;button(x0,H-34,bw,26,'BACK',()=>{if(howPage)howPage--;else{S='title';sel=3}});button(x0+bw+6,H-34,bw,26,howPage<HOW.length-1?'NEXT':'DONE',()=>{if(howPage<HOW.length-1)howPage++;else{S='title';sel=3}},true)}
