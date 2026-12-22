@@ -160,6 +160,25 @@ function marker(c,x,y,r){const rr=Math.round(r*2)/2;put(c,bake('me'+rr,rr*2.6+9,
 function antigen(c,x,y){put(c,bake('ag',10,10,0,p=>{const o=(dx,dy,pad)=>(Math.abs(dx)+Math.abs(dy))/(3+pad*1.4);p.fill(0,0,3,o,{fill:'#35bdff',shade:'#1670c4',light:'#d6f4ff',line:'#06274a'})}),x,y)}
 function orb(c,x,y,r){const rr=Math.round(r*2)/2;put(c,bake('orb'+rr,rr*2+4,rr*2+4,0,p=>p.disc(0,0,rr,{fill:'#ffd23f',shade:'#e8a400',light:'#fff2a8',line:'#5a3d00'})),x,y)}
 
+/* a soft glow so pickups look worth grabbing */
+function glow(c,x,y,r,rgb){const key='gw'+rgb+r;let im=cache.get(key);
+ if(!im){const n=Math.ceil(r*2*PX);im=canvas(n,n);const g=im.getContext('2d'),gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);gr.addColorStop(0,'rgba('+rgb+',.85)');gr.addColorStop(.55,'rgba('+rgb+',.4)');gr.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=gr;g.fillRect(0,0,n,n);im.uw=im.uh=n/PX;cache.set(key,im)}
+ put(c,im,x,y)}
+/* DNA: a spinning double helix */
+function dna(c,x,y,t){const f=frameOf(t,10,8);y+=Math.sin(t*4)*1.2;glow(c,x,y,13,'255,95,207');
+ put(c,bake('dna'+f,15,21,0,p=>{const ph=f/8*TAU,at=(v,s)=>[Math.sin(v*.42+ph+s)*4.6,v],N=16;
+  const strand=(s,w,col)=>{for(let i=0;i<N;i++){const a=at(-8+i,s),b=at(-7+i,s);p.line(a[0],a[1],b[0],b[1],w,col)}};
+  for(const s of[0,Math.PI])strand(s,3.8,'#2a0524');
+  for(let v=-7;v<=7;v+=3.5){const a=at(v,0),b=at(v,Math.PI);p.line(a[0],a[1],b[0],b[1],2.2,'#2a0524');p.line(a[0],a[1],0,v,1,'#ffe23c');p.line(0,v,b[0],b[1],1,'#7dff9a')}
+  strand(0,1.9,'#ff4fc4');strand(Math.PI,1.9,'#3fdcff');
+  for(const s of[0,Math.PI])for(const v of[-8,8]){const a=at(v,s);p.disc(a[0],a[1],1.3,{fill:s?'#3fdcff':'#ff4fc4',light:'#ffffff',line:'#2a0524'})}}),x,y)}
+/* C3: a cheerful three-pronged tag, the gold that sticks to germs */
+function c3(c,x,y,t){const f=frameOf(t,8,8);y+=Math.sin(t*5)*1.2;glow(c,x,y,13,'255,210,63');
+ put(c,bake('c3'+f,19,19,0,p=>{const a0=f/8*TAU/3-Math.PI/2,gold={fill:'#ffc928',shade:'#d98a00',light:'#fff3a8',line:'#4a2c00'};
+  for(let i=0;i<3;i++){const a=a0+i*TAU/3,u=Math.cos(a),v=Math.sin(a);p.line(0,0,u*6,v*6,4.2,'#4a2c00');p.disc(u*6,v*6,2.6,gold)}
+  for(let i=0;i<3;i++){const a=a0+i*TAU/3;p.line(0,0,Math.cos(a)*5,Math.sin(a)*5,2.6,'#ffc928')}
+  p.disc(0,0,4.4,gold);for(const s of[-1,1]){p.disc(s*1.6,-.5,1.3,{fill:'#ffffff'});p.disc(s*1.6,-.2,.7,{fill:'#2a1600'})}p.line(-1.2,2,0,2.6,.5,'#4a2c00');p.line(0,2.6,1.2,2,.5,'#4a2c00')}),x,y)}
+
 /* wrap-around box blur, twice each way (canvas filters are missing on some phones) */
 function blur(d,S,r){if(r<1)return;const t=new Uint32Array(S),n=r*2+1;
  for(let pass=0;pass<4;pass++){const step=pass%2?S:1,line=pass%2?1:S;
@@ -169,18 +188,17 @@ function blur(d,S,r){if(r<1)return;const t=new Uint32Array(S),n=r*2+1;
    for(let i=0;i<S;i++)d[at(i)]=t[i]}}}
 
 /* ---------- the deeper plane: a few faint cells, well out of focus ---------- */
-const DEEP={skin:['#c2557f','#8d5ab0','#c2557f'],lung:['#c8506c','#9a6ab8','#c8506c'],gut:['#c98a76','#8a6fa8','#7fae9c']};
+const DEEP={skin:['#c2557f','#8d5ab0'],lung:['#c8506c','#9a6ab8'],gut:['#c98a76','#7fae9c']};
 function blurry(col,kind){const key='deep'+col+kind;let im=cache.get(key);if(im)return im;const n=96;im=canvas(n,n);const g=im.getContext('2d'),rgb=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)).join();
  const dab=(x,y,r,stops)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);for(const[at,a]of stops)gr.addColorStop(at,'rgba('+rgb+','+a+')');g.fillStyle=gr;g.fillRect(0,0,n,n)};
  if(kind===0)dab(48,48,42,[[0,.25],[.55,.7],[1,0]]);                      /* red cell: pale middle */
- else if(kind===1){dab(48,48,46,[[0,.4],[.7,.35],[1,0]]);dab(56,42,20,[[0,.7],[.5,.5],[1,0]])} /* white cell and nucleus */
- else for(let i=0;i<5;i++)dab(22+i*13,40+Math.sin(i)*9,19,[[0,.45],[1,0]]); /* a fibre or rod */
+ else for(let i=0;i<5;i++)dab(22+i*13,40+Math.sin(i)*9,19,[[0,.45],[1,0]]); /* a fibre; nothing here has a nucleus, so none of it passes for a cell you could meet */
  cache.set(key,im);return im}
 const hash=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
 const wrap=(v,m)=>((v%m)+m)%m;
 function depth(c,W,H,camX,camY,organ,t){const cols=DEEP[organ]||DEEP.skin,n=Math.round(W*H/17000)+3,M=50;
- c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.42;
- for(let i=0;i<n;i++){const kind=i%3,sz=30+hash(i,1)*34,par=.4+hash(i,2)*.2;
+ c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.3;
+ for(let i=0;i<n;i++){const kind=i%2,sz=(kind?34:18)+hash(i,1)*22,par=.4+hash(i,2)*.2;
   const x=wrap(hash(i,3)*(W+M*2)-camX*par+Math.sin(t*.3+i)*5,W+M*2)-M,y=wrap(hash(i,4)*(H+M*2)-camY*par+t*(2+hash(i,5)*4),H+M*2)-M;
   c.drawImage(blurry(cols[kind],kind),x-sz/2,y-sz/2,sz,sz)}
  c.restore()}
@@ -204,4 +222,4 @@ function tile(L,organ,wall){/* the floor is blurred anyway, so it is made at hal
  blur(d,S,Math.round((wall?.45:1.7)*res));
  const c=canvas(S,S);c.getContext('2d').putImageData(img,0,0);return c}
 
-return{get PX(){return PX},setPx,cell,germ,bullet,enemyShot,antigen,orb,marker,depth,tile,canvas}})();
+return{get PX(){return PX},setPx,cell,germ,bullet,enemyShot,antigen,orb,dna,c3,marker,depth,tile,canvas}})();
