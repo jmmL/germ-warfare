@@ -9,7 +9,7 @@ bacteria, elite strains and boss colonies. Further in you meet viruses, fungi,
 a spirochaete and a hookworm, each attacking in its own way. An elite drops a random
 mutation to take or leave, you choose an adaptation and a route between levels,
 some mutation pairs fuse into combos, a long kill chain fires you up, and every
-run earns bone marrow for permanent upgrades. Expect mutant germs and sudden
+run earns memory T cells for permanent upgrades. Expect mutant germs and sudden
 crises on the way. A roguelite with an Immunopedia of
 immunology facts. A game, not medical advice.
 
@@ -27,7 +27,7 @@ immunology facts. A game, not medical advice.
 ## Development
 
 The game is `index.html`, with its pixel art in `art.js` and the special germs
-in `germs.js`: canvas and plain
+in `germs.js` (the special demos on the cell select page are in `demo.js`): canvas and plain
 JavaScript, with no build step.
 Open it in a browser to play locally. GitHub Pages serves it from the root of
 `main`.

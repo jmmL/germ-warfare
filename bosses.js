@@ -51,7 +51,7 @@ function move(e,f,dt){const bf=e.bf;let tx,ty,sp;
 function ai(e,dt){const f=F[e.kind];if(!e.bf)init(e);const bf=e.bf;e.bank=Math.min(e.rate*1.2,e.bank+e.rate*dt);
  /* next phase: a breather, the screen clears, then a harsher move list */
  if(e.floor>1&&e.hp<=e.floor+.5){bf.ph++;bf.i=0;bf.cd=1.8;e.act=null;e.spiral=0;e.inv=1.6;e.floor=bf.ph<f.phases.length?e.max*(f.phases.length-bf.ph)/f.phases.length:0;HZ=HZ.filter(h=>h.own!==e);api.clearShots();
-  ring(e.x,e.y,'#fff',e.r,220,.7);ring(e.x,e.y,'#ff2fb8',e.r,160,.9);fx(e.x,e.y,'#ffd23f',40,160,.8);api.shake(14);sfx('boom');api.banner(f.names[bf.ph-2]||'ENRAGED',(f.boss?'Phase '+bf.ph+' of '+f.phases.length:'It is angry now'),1.6)}
+  ring(e.x,e.y,'#fff',e.r,220,.7);ring(e.x,e.y,'#ff2fb8',e.r,160,.9);fx(e.x,e.y,'#ffd23f',40,160,.8);api.shake(14);sfx('boom');api.banner(f.names[bf.ph-2]||'ENRAGED',1.4)}
  if(!f.boss&&!onS(e,-4)){move(e,f,dt);return}
  if(e.shield>0){e.shield-=dt}
  const act=e.act;
@@ -67,7 +67,7 @@ function update(dt){const p=P(),hr=p.r*.45;
  for(const ob of api.OB)if(ob.own){const o=ob.own;ob.a+=dt*1.1;ob.x=o.x+Math.cos(ob.a)*ob.d;ob.y=o.y+Math.sin(ob.a)*ob.d;if(o.dead||o.shield<=0)ob.hp=0}
  for(const h of HZ){h.t+=dt;if(h.own.dead){h.done=1;continue}const live=h.t>=h.warn;
   if(h.k==='zone'){if(live){h.done=1;fx(h.x,h.y,'#c8e64a',12,90,.4);ring(h.x,h.y,'#fff',4,h.r+6,.25);api.shake(3);sfx('hit');if(d2(h,p)<(h.r+hr)**2)dmgPlayer(h.dmg);if(h.pool)api.pool(h.x,h.y,h.r)}}
-  else if(h.k==='wave'){if(live){const rr=(h.t-h.warn)*h.v+h.own.r,d=Math.hypot(p.x-h.x,p.y-h.y),a=Math.atan2(p.y-h.y,p.x-h.x),off=Math.abs(Math.atan2(Math.sin(a-h.gap),Math.cos(a-h.gap)));if(Math.abs(d-rr)<4+hr&&off>h.half)dmgPlayer(h.dmg)}}
+  else if(h.k==='wave'){h.x=h.own.x;h.y=h.own.y;if(live){const rr=(h.t-h.warn)*h.v+h.own.r,d=Math.hypot(p.x-h.x,p.y-h.y),a=Math.atan2(p.y-h.y,p.x-h.x),off=Math.abs(Math.atan2(Math.sin(a-h.gap),Math.cos(a-h.gap)));if(Math.abs(d-rr)<4+hr&&off>h.half)dmgPlayer(h.dmg)}}
   else if(h.k==='beam'){h.x=h.own.x;h.y=h.own.y;if(live){h.a+=h.spin*dt;const dx=p.x-h.x,dy=p.y-h.y;for(let i=0;i<h.n;i++){const a=h.a+i/h.n*TAU,along=dx*Math.cos(a)+dy*Math.sin(a);if(along>h.own.r&&Math.abs(dy*Math.cos(a)-dx*Math.sin(a))<4+hr)dmgPlayer(h.dmg)}}}
   else if(h.k==='mine'){if(live&&(d2(h,p)<22*22||h.t>h.life)){h.done=1;radial(h,h.shot,8,58,rnd(TAU));ring(h.x,h.y,'#ff9000',3,24,.25);sfx('tox')}continue}
   if(h.life&&h.t>=h.life)h.done=1}
