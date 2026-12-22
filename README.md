@@ -5,7 +5,8 @@ A top-down, vertically scrolling twin-stick shooter set inside the human body.
 **Play it: https://jmml.github.io/germ-warfare/**
 
 Fight up through the skin, lungs and gut as an immune cell, clearing swarms of
-bacteria, elite strains and boss colonies. A roguelite with an Immunopedia of
+bacteria, elite strains and boss colonies. An elite drops a random
+mutation to take or leave, you choose an adaptation between levels, and you can expect mutant germs and sudden crises on the way. A roguelite with an Immunopedia of
 immunology facts. A game, not medical advice.
 
 ## Controls
@@ -21,7 +22,8 @@ immunology facts. A game, not medical advice.
 
 ## Development
 
-The whole game is `index.html`: canvas and plain JavaScript, with no build step.
+The game is `index.html`, with its pixel art in `art.js`: canvas and plain
+JavaScript, with no build step.
 Open it in a browser to play locally. GitHub Pages serves it from the root of
 `main`.
 
