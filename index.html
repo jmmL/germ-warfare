@@ -46,7 +46,7 @@ const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){
 
 /* ---------- audio ---------- */
 let AC=null,MG=null;
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function audio(){
  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=save.mute?0:.6;MG.connect(AC.destination)}catch(e){AC=null}}
  if(AC&&AC.state!=='running'){try{const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}AC.resume().catch(()=>{})}}
 for(const ev of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(ev,()=>audio(),{capture:true,passive:true});
