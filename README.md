@@ -10,7 +10,7 @@ a spirochaete and a hookworm, each attacking in its own way. An elite drops a ra
 mutation to take or leave, you choose an adaptation and a route between levels,
 some mutation pairs fuse into combos, a long kill chain fires you up, and every
 run earns memory T cells for permanent upgrades. Expect mutant germs and sudden
-crises on the way. A roguelite with an Immunopedia of
+crises on the way. A roguelite with Lymph Notes full of
 immunology facts. A game, not medical advice.
 
 ## Controls
