@@ -6,7 +6,7 @@ A top-down, vertically scrolling twin-stick shooter set inside the human body.
 
 Fight up through the skin, lungs and gut as an immune cell, clearing swarms of
 bacteria, elite strains and boss colonies. An elite drops a random
-mutation to take or leave, you choose an adaptation between levels, and you can expect mutant germs and sudden crises on the way. A roguelite with an Immunopedia of
+mutation to take or leave, you choose an adaptation and a route between levels, some mutation pairs fuse into combos, a long kill chain fires you up, and every run earns bone marrow for permanent upgrades. Expect mutant germs and sudden crises on the way. A roguelite with an Immunopedia of
 immunology facts. A game, not medical advice.
 
 ## Controls
