@@ -27,7 +27,7 @@ immunology facts. A game, not medical advice.
 ## Development
 
 The game is `index.html`, with its pixel art in `art.js` and the special germs
-in `germs.js`: canvas and plain
+in `germs.js` (the special demos on the cell select page are in `demo.js`): canvas and plain
 JavaScript, with no build step.
 Open it in a browser to play locally. GitHub Pages serves it from the root of
 `main`.
