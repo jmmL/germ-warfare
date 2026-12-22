@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Germ Warfare</title>
-<meta name="description" content="Germ Warfare is a vertically scrolling twin-stick shooter set inside the human body. You play an immune cell such as a neutrophil or macrophage, blasting swarms of real bacteria as you fight up through the skin, lungs and gut, with roguelite upgrade picks and boss colonies. Pixel art in the style of stained microscope slides, with an Immunopedia of accurate immunology facts.">
+<meta name="description" content="Germ Warfare is a vertically scrolling twin-stick shooter set inside the human body. You play an immune cell such as a neutrophil or macrophage, blasting swarms of real bacteria as you fight up through the skin, lungs and gut, with roguelite upgrade picks and boss colonies. Pixel art in the style of stained microscope slides, with Lymph Notes full of accurate immunology facts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -663,7 +663,7 @@ function drawHUD(){const o=org();HIT=[];T.fillStyle='rgba(20,12,32,.82)';T.fillR
  const chips=[];if(surge())chips.push([surge()>1?'RAMPAGE':'FIRED UP','#ffd23f']);if(R.od)chips.push([ODS[R.od][0].split(' ')[0]+' '+Math.ceil(R.odT),'#ff5fcf']);if(P.c3>0)chips.push(['C3B','#ffd23f']);if(R.cell==='plasma')chips.push([R.adaptive?'IGG':'IGM','#a6c6ef']);if(o.gk==='cdiff')chips.push(['FLORA '+E.filter(e=>e.friend&&onS(e)).length,'#eba57f']);if(R.abx>0)chips.push(['ABX '+R.abx,'#fff7b0']);
  let rx=px-4;for(const ch of chips){T.font=F8;const w=T.measureText(ch[0]).width+5;if(rx-w<cx)break;rx-=w;txt(T,ch[0],rx+2,15,ch[1]);rx-=3}}
 function calm(){let n=0;for(const e of E)if(!e.friend&&onS(e))n++;return n<4}
-function drawToast(){if(!tick.length||tickT<=0)return;const t='IMMUNOPEDIA: '+CXK[tick[0]][2],y0=touchMode.on?29:H-17;T.font=FB;const w=Math.ceil(T.measureText(t).width)+10,x0=Math.round((W-w)/2);
+function drawToast(){if(!tick.length||tickT<=0)return;const t='LYMPH NOTES: '+CXK[tick[0]][2],y0=touchMode.on?29:H-17;T.font=FB;const w=Math.ceil(T.measureText(t).width)+10,x0=Math.round((W-w)/2);
  panel(x0,y0,w,14,'rgba(20,12,32,.8)','#5a4280');txt(T,t,W/2,y0+3,'#ffd23f','center',FB)}
 function drawTouch(){if(!touchMode.on)return;const sy=H-46,rs=Object.values(sticks);
  if(!rs.some(s=>s.role==='move')){circ(T,46,sy,22,'rgba(255,255,255,.06)','rgba(255,255,255,.3)',1);txt(T,'MOVE',46,sy+25,'rgba(255,255,255,.6)','center')}
@@ -681,7 +681,7 @@ function menuBG(k){if(!TILES[k].pat)TILES[k].pat=tilePat(T,TILES[k].open);T.save
  const nx=W/2+Math.sin(tNow*.5)*W*.3,ny=H*.6+Math.sin(tNow*.8)*H*.2;drNeut(T,nx,ny,9,tNow,Math.atan2(Math.cos(tNow*.8)*H*.16,Math.cos(tNow*.5)*W*.15),false);T.drawImage(VIG,0,0)}
 function drawTitle(){menuBG('skin');shade(.25);HIT=[];const ty=Math.max(10,Math.round(H*.08));T.fillStyle='rgba(29,20,48,.75)';T.fillRect(0,ty-4,W,64);txt(T,'GERM',W/2,ty,'#fff','center',F24,'#e2508a');txt(T,'WARFARE',W/2,ty+26,'#fff','center',F24,'#6a2fb0');
  txt(T,'an immune system roguelite',W/2,ty+64,'#ffd23f','center',F8,'#2b1c40');const y0=ty+78,rh=clamp(Math.floor((H-y0-20)/6),15,30),x0=colX(),w=colW(),known=Object.keys(save.codex).length;
- [['START RUN',()=>{S='select';sel=0}],[COIN,()=>{S='marrow';sel=0},save.marrow+' to spend'],['IMMUNOPEDIA',()=>{S='codex';sel=0},known+'/'+CX.length+' entries'],['HOW TO PLAY',()=>{S='howto';howPage=0}],['SOUND: '+(save.mute?'OFF':'ON'),toggleMute],['AUTO-AIM: '+(save.auto?'ON':'OFF'),toggleAuto,'fires at the nearest germ']]
+ [['START RUN',()=>{S='select';sel=0}],[COIN,()=>{S='marrow';sel=0},save.marrow+' to spend'],['LYMPH NOTES',()=>{S='codex';sel=0},known+'/'+CX.length+' entries'],['HOW TO PLAY',()=>{S='howto';howPage=0}],['SOUND: '+(save.mute?'OFF':'ON'),toggleMute],['AUTO-AIM: '+(save.auto?'ON':'OFF'),toggleAuto,'fires at the nearest germ']]
   .forEach((it,i)=>button(x0,y0+i*rh,w,rh-3,it[0],()=>{sel=i;it[1]()},sel===i,rh>=24?it[2]:null));
  txt(T,(!AC||AC.state!=='running')&&!save.mute?'Tap or press a key for sound':'BEST '+(save.hi||0)+' · RUNS '+save.runs+' · WINS '+save.wins+' · IMMUNITY '+Object.keys(save.mem).length+'/3',W/2,H-12,'#eadff2','center',F8,'#2b1c40')}
 function toggleAuto(){save.auto=save.auto?0:1;persist()}
