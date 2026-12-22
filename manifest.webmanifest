@@ -1,0 +1,14 @@
+{
+ "name": "Germ Warfare",
+ "short_name": "Germ Warfare",
+ "description": "A twin-stick shooter set inside the human body.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#0e0914",
+ "theme_color": "#0e0914",
+ "icons": [
+  { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+ ]
+}
