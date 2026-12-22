@@ -31,7 +31,7 @@ test('menus @screens',async({game,page},testInfo)=>{
 });
 
 test('during a run @screens',async({game,page},testInfo)=>{
- test.setTimeout(180_000);
+ test.slow();
  const see=(name,opts)=>check(game,page,testInfo,name,opts);
  await game.open();
  await game.eval('startRun("neut")');await see('briefing');

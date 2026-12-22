@@ -11,7 +11,8 @@ module.exports=defineConfig({
   fullyParallel:true,
   forbidOnly:!!process.env.CI,
   workers:process.env.CI?2:undefined,
-  timeout:90_000,
+  // WebKit draws the canvas several times more slowly on a test machine
+ timeout:browserName==='webkit'?180_000:90_000,
   reporter:process.env.CI?[['github'],['html',{open:'never'}]]:'list',
   projects:[
     on('portrait',devices['iPhone 13']),

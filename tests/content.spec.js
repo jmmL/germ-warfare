@@ -45,7 +45,7 @@ for(const organ of['skin','lung','gut'])test(`${organ} boss: every phase of the 
 });
 
 test('every upgrade, mutation and combo at once, through every random event',async({game})=>{
- test.setTimeout(180_000);
+ test.slow();
  await game.open();
  await game.eval('save.auto=1');
  await game.play();
@@ -61,7 +61,7 @@ test('every upgrade, mutation and combo at once, through every random event',asy
 });
 
 test('a player who only steers with auto-aim on gets going in the first level',async({game})=>{
- test.setTimeout(180_000);
+ test.slow();
  await game.open();
  await game.eval('save.auto=1');
  for(const cell of everyCell){

@@ -25,6 +25,7 @@ test('a new player can get from the title screen into the first level by tapping
 });
 
 test('a whole run can be won: nine levels, three bosses, every choice in between',async({game})=>{
+ test.slow();
  await game.open();
  await game.play();
  const seen=[];
