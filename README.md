@@ -11,7 +11,9 @@ mutation to take or leave, you choose an adaptation and a route between levels,
 some mutation pairs fuse into combos, a long kill chain fires you up, and every
 run earns memory T cells for permanent upgrades. Expect mutant germs and sudden
 crises on the way. Pick Hard
-(the default) or Easy on the title screen. A roguelite with Lymph Notes full of
+(the default) or Easy on the title screen.
+A run in progress is saved at the start of each level, and you can add the game
+to your phone's home screen to play it full screen. A roguelite with Lymph Notes full of
 immunology facts. A game, not medical advice.
 
 ## Controls
