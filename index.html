@@ -265,7 +265,7 @@ function fireWave(w){const o=org(),y0=CAM.y,cx=(Lx(y0)+Rx(y0))/2,hw=(Rx(y0)-Lx(y
  case'spores':{const bx=cx+rnd(-hw*.5,hw*.5);for(let i=0;i<Math.ceil(n*.6);i++)q(i*.05,'spore',bx+rnd(-24,24),rnd(0,20));for(let i=0;i<n/2;i++)q(.4+i*.1,'cdiff',cx+rnd(-hw,hw),0)}break;
  case'colony':{for(let i=0;i<n;i++){const a=rnd(TAU),r=Math.sqrt(Math.random())*(18+n);q(i*.03,mx(),cx+Math.cos(a)*r,14+Math.sin(a)*r*.6+r*.4)}
   if(o.gk==='staph')for(let i=0;i<3;i++)q(.6,'staphT',cx+(i-1)*40,6);if(o.gk==='pneumo')for(let i=0;i<6;i++)q(.6,'pneumoL',cx+rnd(-40,40),10);if(o.gk==='cdiff')for(let i=0;i<5;i++)q(.6,'spore',cx+rnd(-40,40),10);banner=['COLONY AHEAD','Clear it, then push to the exit',1.6]}break;
- case'elite':{const ek=o.elite,K=KD[ek];q(0,ek,cx,14);for(let i=0;i<n;i++)q(.8+i*.08,mx(),cx+rnd(-hw*.7,hw*.7),rnd(0,20));banner=[K.name+' INCOMING',K.sub,2.4];sfx('adapt')}break;
+ case'elite':{const ek=o.elite,K=KD[ek];q(0,ek,cx,14);for(let i=0;i<n;i++)q(.8+i*.08,mx(),cx+rnd(-hw*.7,hw*.7),rnd(0,20));banner=null;enter(K.name,K.sub,null,false)}break;
  case'rest':if(Math.random()<.6)PK.push({x:cx+rnd(-hw*.5,hw*.5),y:y0+H*.25,type:'c3',life:16,t:0,vx:0,vy:0});break;}}
 function processQ(dt){for(const s of Q){s.d-=dt;if(s.d>0)continue;s.done=1;if(hostiles()>180)continue;let x=s.x,y;if(s.oy===-1){y=CAM.y+rnd(H*.08,H*.42);x=s.x<0?Lx(y)+6:Rx(y)-6}else y=CAM.y-6-s.oy;const e=spawn(s.k,x,y);mutant(e);e.vx=s.vx;e.vy=s.vy;contain(e,e.r)}Q=Q.filter(s=>!s.done)}
 
@@ -316,7 +316,9 @@ function beginRoom(){const o=org();stopT=flashT=0;E=[];PB=[];EB=[];AL=[];PK=[];F
  if(o.gk==='cdiff'){if(boss)for(let i=0;i<10;i++)spawn('comm',rnd(110,370),rnd(60,260));else for(let i=0;i<46;i++){const y=rnd(60,LV.len-60),c=spawn('comm',rnd(Lx(y)+10,Rx(y)-10),y);contain(c,c.r)}}
  if(boss){room.bossE=spawn(o.boss,240,80);if(o.boss==='abscess')for(let i=0;i<12;i++){const a=i/12*TAU;OB.push({x:240+Math.cos(a)*32,y:80+Math.sin(a)*32,r:5,hp:6})}if(o.boss==='pboss'){room.bossE.vx=16;room.bossE.vy=10}}
  if(R.ag>=100&&!R.adaptive)goAdaptive(true);
- S='play';setSong(boss?'boss':o.song);const fused=R.fused;R.fused=null;banner=[boss?o.bossName:o.place.toUpperCase()+'  '+(R.room+1)+'/3',boss?'Destroy the colony':'Fight your way up. Don\'t let germs past!',2.4];seen(o.gk);if(fused)banner=[fused[3],fused[4],2.6];if(R.oi===0&&R.room===0)seen('inf')}
+ card=null;DIE=[];slowT=0;
+ S='play';setSong(boss?'boss':o.song);const fused=R.fused;R.fused=null;banner=[boss?o.bossName:o.place.toUpperCase()+'  '+(R.room+1)+'/3',boss?'Destroy the colony':'Fight your way up. Don\'t let germs past!',2.4];seen(o.gk);if(fused)banner=[fused[3],fused[4],2.6];if(R.oi===0&&R.room===0)seen('inf');
+ if(boss){banner=fused?banner:null;enter(o.bossName,'Destroy the colony',room.bossE,true)}}
 function spawn(kind,x,y,par){const K=KD[kind];const e={kind,K,x,y,vx:0,vy:0,r:K.r,hp:K.boss?K.hp*(1+.15*R.oi):K.elite?K.hp*(1+.3*R.oi+.15*R.room):K.hp>1?K.hp*(1+.25*R.oi):K.hp,t:rnd(9),ph:rnd(TAU),a:rnd(TAU),rt:0,dv:(K.div||0)*rnd(.6,1.3),ops:0,hit:0,res:par?par.res:0,ft:rnd(.8,2.6),ct:rnd(1,3),tt:rnd(2,5),sp:rnd(1,3),sporT:rnd(14,24),germ:(K.germ||0)*rnd(.8,1.3),gm:0,friend:!!K.friend,ctype:ri(0,2),inv:0,phase:0};
  if(e.res)e.hp*=2;e.max=e.hp;e.gm=e.germ;if(kind.startsWith('staph'))e.pts=cluster(ri(3,5),3.1);if(kind==='mrsa')e.pts=cluster(13,7);if(kind==='abscess')e.pts=Array.from({length:34},()=>{const a=rnd(TAU),r=rnd(4,13);return[Math.cos(a)*r,Math.sin(a)*r]});
  E.push(e);seen(kind);if(kind==='cdiff'||kind==='cboss')seen('toxin');return e}
@@ -329,6 +331,19 @@ function hostiles(){let n=0;for(const e of E)if(!e.friend&&!e.dead)n++;return n}
 /* hit-stop: a split-second freeze on heavy moments. Small ones are rationed so a busy screen never stutters */
 let stopT=0,stopWait=0,flashT=0;
 function hitStop(d,small){if(small){if(stopWait>0)return;stopWait=.6}stopT=Math.max(stopT,d)}
+/* entrances: a name card for every elite and colony. A colony also holds the action still while you take it in */
+let card=null,slowT=0,DIE=[];
+function enter(name,sub,e,hold){card={name,sub,e,t:hold?1.8:1.3,max:hold?1.8:1.3,hold};sfx('boom');shake=8}
+/* deaths: the big ones come apart over a moment in a string of bursts, then go off all at once */
+function dying(e){const big=!!e.K.boss;DIE.push({x:e.x,y:e.y,r:e.r,t:0,dur:big?1.4:.55,next:0,big});if(big)slowT=.9}
+function upDying(dt){for(const d of DIE){d.t+=dt;d.next-=dt;if(d.next<=0&&d.t<d.dur){d.next=d.big?.11:.13;const x=d.x+rnd(-d.r,d.r)*1.6,y=d.y+rnd(-d.r,d.r)*1.6;fx(x,y,pick(['#fff','#ffd23f','#ff5fcf']),12,90,.45);ring(x,y,'#fff',2,d.big?22:14,.25);shake=Math.max(shake,d.big?6:4);sfx('kill')}
+  if(d.t>=d.dur){d.done=1;shake=d.big?18:9;sfx('boom');ring(d.x,d.y,'#fff',4,d.big?220:80,.6);ring(d.x,d.y,'#ff5fcf',4,d.big?150:50,.8);fx(d.x,d.y,'#fff',d.big?90:30,d.big?200:110,1);if(d.big){flashT=.3;hitStop(.12)}}}
+ DIE=DIE.filter(d=>!d.done)}
+function drawCard(){if(!card)return;const k=card,age=k.max-k.t,inn=Math.min(1,age*5),out=Math.min(1,k.t*5),a=Math.min(inn,out),bar=Math.round(H*.09*a),y=Math.round(H*.58),slide=Math.round((1-inn)*W);
+ T.fillStyle='rgba(14,6,22,.92)';T.fillRect(0,26,W,bar);T.fillRect(0,H-bar,W,bar);
+ if(k.hold&&k.e&&!k.e.dead){const ex=k.e.x-CAM.x,ey=k.e.y-CAM.y;for(let i=0;i<3;i++){const p=(age*1.4+i/3)%1;circ(T,ex,ey,k.e.r+4+(1-p)*60,null,'rgba(255,74,138,'+(p*a)+')',2)}}
+ T.globalAlpha=a;T.fillStyle='rgba(120,16,56,.9)';T.fillRect(0,y,W,40);T.fillStyle='#ff4a8a';T.fillRect(0,y,W,2);T.fillRect(0,y+38,W,2);
+ T.font=F16;const big=T.measureText(k.name).width<W-8;txt(T,k.name,W/2+slide,y+(big?6:10),'#fff','center',big?F16:FB,'#2b1446');txt(T,k.sub,W/2-slide,y+26,'#ffd23f','center');T.globalAlpha=1}
 function fx(x,y,col,n,sp=40,life=.5){for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(sp*.3,sp);FX.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(life*.5,life),max:life,col})}}
 function ring(x,y,col,r0,r1,life){FX.push({ring:1,x,y,r0,r1,col,life,max:life})}
 function ftxt(x,y,s,col){FX.push({text:s,x,y,vx:0,vy:-18,life:1,max:1,col})}
@@ -342,6 +357,7 @@ function kill(e,cause){if(e.dead)return;e.dead=1;R.kills++;R.inf+=.05;sfx('kill'
  onKill(e,cause);
  if(e.K.lys&&cause!=='eat')cloud(e.x,e.y,1);
  const nag=e.K.boss?10:Math.random()<.13?1:0;for(let i=0;i<nag;i++)PK.push({x:e.x+rnd(-4,4),y:e.y+rnd(-4,4),type:'ag',life:12,t:0,vx:rnd(-20,20),vy:rnd(-20,20)});
+ if(e.K.elite||e.K.boss)dying(e);
  if(e.K.elite){shake=8;sfx('boom');hitStop(.14);flashT=.14;R.score+=290*mult();if(room){dropMut(e);shake=14;ring(e.x,e.y,'#fff',6,160,.7)}ftxt(e.x,e.y-14,'+'+300*mult(),'#ffd23f');fx(e.x,e.y,'#fff',24,80,.8);ring(e.x,e.y,'#ffd23f',4,40,.5);for(let i=0;i<4;i++)PK.push({x:e.x+rnd(-8,8),y:e.y+rnd(-8,8),type:'ag',life:12,t:0,vx:rnd(-40,40),vy:rnd(-40,40)});banner=[e.K.name+' CLEARED','Power-up dropped: grab it or leave it',2];if(e.kind==='r027')for(let i=0;i<4;i++)spawn('spore',e.x+rnd(-10,10),e.y+rnd(-10,10))}
  if(e.K.boss)bossDown(e)}
 const mult=()=>Math.min(10,1+Math.floor(R.chain/25));
@@ -741,15 +757,16 @@ function menuKeys(){const up=E1('ArrowUp','KeyW','GUp'),dn=E1('ArrowDown','KeyS'
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;music();T.setTransform(ART.PX,0,0,ART.PX,0,0);T.imageSmoothingEnabled=false;
- const frozen=S==='play'&&stopT>0;stopT-=dt;stopWait-=dt;flashT-=dt;
- if(S==='play'){if(E1('KeyP','Escape','GStart')){S='pause';sel=0}else if(!frozen){upPlay(dt);if(E1('KeyM','GY'))toggleMute()}if(tick.length&&(tickT>0||calm())){tickT+=dt;const e=CXK[tick[0]];if(tickT>Math.ceil(wrap(T,e[3],Math.min(W-8,320)-8).length/2)*3.5){tick.shift();tickT=0}}}
+ const frozen=S==='play'&&(stopT>0||!!(card&&card.hold));const sdt=slowT>0?dt*.35:dt;
+ if(S==='play'){stopT-=dt;stopWait-=dt;flashT-=dt;slowT-=dt;if(card){card.t-=dt;if(card.t<=0)card=null}}
+ if(S==='play'){if(E1('KeyP','Escape','GStart')){S='pause';sel=0}else if(!frozen){upPlay(sdt);upDying(sdt);if(E1('KeyM','GY'))toggleMute()}if(tick.length&&(tickT>0||calm())){tickT+=dt;const e=CXK[tick[0]];if(tickT>Math.ceil(wrap(T,e[3],Math.min(W-8,320)-8).length/2)*3.5){tick.shift();tickT=0}}}
  else{readPad();menuKeys()}
- if(!frozen&&(S==='play'||S==='pause'||S==='upgrade'))for(const f of FX){f.life-=dt;if(!f.ring&&!f.ghost){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text){f.vx*=.9;f.vy*=.9}}}
+ if(!frozen&&(S==='play'||S==='pause'||S==='upgrade'))for(const f of FX){f.life-=sdt;if(!f.ring&&!f.ghost){f.x+=f.vx*sdt;f.y+=f.vy*sdt;if(!f.text){f.vx*=.9;f.vy*=.9}}}
  FX=FX.filter(f=>f.life>0);if(banner&&!frozen){banner[2]-=dt;if(banner[2]<=0)banner=null}
  if(!frozen)for(const k in edge)delete edge[k];
  $('share').style.display=S==='title'?'':'none';
  T.save();if(shake>0&&S==='play'){T.translate(Math.round(rnd(-shake,shake)*.4),Math.round(rnd(-shake,shake)*.4));shake=Math.max(0,shake-dt*30)}
- if(S==='title')drawTitle();else if(S==='select')drawSelect();else if(S==='organ')drawOrgan();else if(S==='play'){drawWorld();T.restore();T.save();if(flashT>0){T.fillStyle='rgba(255,255,255,'+Math.min(.45,flashT*2)+')';T.fillRect(0,0,W,H)}drawHUD();drawToast();drawTouch();drawBanner()}else if(S==='upgrade')drawUpgrade();else if(S==='route')drawRoute();else if(S==='pause')drawPause();else if(S==='end')drawEnd();else if(S==='codex')drawCodex();else if(S==='marrow')drawMarrow();else if(S==='howto')drawHow();
+ if(S==='title')drawTitle();else if(S==='select')drawSelect();else if(S==='organ')drawOrgan();else if(S==='play'){drawWorld();T.restore();T.save();if(flashT>0){T.fillStyle='rgba(255,255,255,'+Math.min(.45,flashT*2)+')';T.fillRect(0,0,W,H)}drawHUD();if(card){drawCard()}else drawToast();drawTouch();if(!(card&&card.hold))drawBanner()}else if(S==='upgrade')drawUpgrade();else if(S==='route')drawRoute();else if(S==='pause')drawPause();else if(S==='end')drawEnd();else if(S==='codex')drawCodex();else if(S==='marrow')drawMarrow();else if(S==='howto')drawHow();
  if(S!=='play')drawBanner();T.restore();requestAnimationFrame(frame)}
 /* canvas pixels per unit (ART.PX) is chosen so each canvas pixel covers a whole number of screen pixels */
 function fit(){const vw=innerWidth,vh=innerHeight,dpr=devicePixelRatio||1;let s=Math.max(1.5,Math.min(vw/300,vh/240));s=Math.floor(s*2)/2;if(vw/s>480)s=vw/480;W=Math.ceil(vw/s);H=Math.ceil(vh/s);SC=s;
