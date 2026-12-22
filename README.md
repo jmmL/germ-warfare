@@ -20,7 +20,7 @@ immunology facts. A game, not medical advice.
 | Move | WASD | Left stick | Left thumb |
 | Aim and fire | Hold mouse button, or arrow keys | Right stick | Right thumb |
 | Dash | Shift | LB or LT | DASH button |
-| Special | Space or right-click | A | Special button |
+| Special | Space or right-click | A | Special button (above the right stick) |
 | Antibiotic | E | X | ABX button |
 | Pause | P or Esc | Start | II button |
 
