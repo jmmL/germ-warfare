@@ -463,12 +463,12 @@ function upPlay(dt){const o=org(),C=CELLS[R.cell],gp=readPad(),M=R.mods;P.t+=dt;
  for(const a of AL){a.t+=dt;a.life-=dt;a.hit-=dt;if(a.life<=0||a.hp<=0){a.dead=1;fx(a.x,a.y,'#efe0bd',6);continue}
   if(a.type==='alv'&&!onS(a,60))continue;
   const fr=P.fren>0?1.6:1,anc=a.home||(RALLY&&R.cell==='helper'?RALLY:P);let tg=null,bd=1e9;
-  for(const e of E){if(e.dead||e.friend||e.K.inv&&a.type!=='alv')continue;if(a.type==='alv'&&e.K.cap&&e.ops<=0)continue;const dd=d2(e,a);if(d2(e,anc)<120*120&&dd<bd){bd=dd;tg=e}}
+  for(const e of E){if(e.dead||e.friend||e.K.inv&&a.type!=='alv')continue;const dd=d2(e,a);if(d2(e,anc)<120*120&&dd<bd){bd=dd;tg=e}}
   let gx,gy;if(tg){gx=tg.x;gy=tg.y}else{gx=anc.x+Math.cos(a.t*.7+a.r)*20;gy=anc.y-10+Math.sin(a.t*.7)*14}
-  const dx=gx-a.x,dy=gy-a.y,dl=Math.hypot(dx,dy)||1,sp=(a.type==='alv'?20:88)*fr;if(dl>(tg&&a.type!=='alv'?18:3)){a.x+=dx/dl*sp*dt;a.y+=dy/dl*sp*dt}a.dir=Math.atan2(dy,dx);
+  const dx=gx-a.x,dy=gy-a.y,dl=Math.hypot(dx,dy)||1,sp=(a.type==='alv'?48:88)*fr;if(dl>(tg&&a.type!=='alv'?18:3)){a.x+=dx/dl*sp*dt;a.y+=dy/dl*sp*dt}a.dir=Math.atan2(dy,dx);
   contain(a,a.r);pushOut(a);
   if(tg&&a.type==='neut'){a.ft-=dt;if(a.ft<=0&&dl<70){a.ft=.25/fr;PB.push({x:a.x,y:a.y,vx:dx/dl*190,vy:dy/dl*190,life:.4,r:1.3,dmg:.9*(P.fren>0?2:1),pierce:0,type:'gran',ops:0,ally:1})}}
-  for(const e of E){if(e.dead||e.friend||e.K.boss||e.K.elite||e.K.tough||(e.K.inv&&a.type!=='alv'))continue;if(d2(e,a)<(a.r+e.r)**2&&(!e.K.cap||e.ops>0)){if(a.type==='alv'||e.K.inv){e.dead=1;R.kills++;fx(e.x,e.y,'#6a2fb0',4)}else hurt(e,6*dt,'eat')}}}
+  for(const e of E){if(e.dead||e.friend||e.K.boss||e.K.elite||e.K.tough||(e.K.inv&&a.type!=='alv'))continue;if(a.type==='alv'&&e.K.cap&&e.ops<=0){if(d2(e,a)<(a.r+e.r)**2)hurt(e,3*dt,'eat');continue}if(d2(e,a)<(a.r+e.r)**2&&(!e.K.cap||e.ops>0)){if(a.type==='alv'||e.K.inv){e.dead=1;R.kills++;fx(e.x,e.y,'#6a2fb0',4)}else hurt(e,6*dt,'eat')}}}
  // player bullets
  for(const b of PB){if(b.hom)steer(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(wallHit(b.x,b.y)){if(b.bounce>0){b.bounce--;b.x-=b.vx*dt;b.y-=b.vy*dt;if(wallHit(b.x+b.vx*dt,b.y))b.vx=-b.vx;else b.vy=-b.vy;b.life=Math.max(b.life,.3);b.last=null}else{b.life=0;fx(b.x,b.y,'#fff',2,15,.25)}}if(b.life<=0){if(b.type==='cyto'){RALLY={x:b.x,y:b.y,t:5};ring(b.x,b.y,'#3ee0d0',2,14,.4)}continue}
   for(const ob of OB)if(d2(b,ob)<(ob.r+b.r)**2){ob.hp-=b.dmg||.5;b.life=0;fx(b.x,b.y,'#c8325e',2,20);break}if(b.life<=0)continue;
@@ -616,7 +616,7 @@ function drawWorld(){const P2=ART.PX,cx=Math.round(CAM.x*P2)/P2,cy=Math.round(CA
  for(const f of FX)if(f.stain){c.globalAlpha=f.life/f.max*.6;circ(c,f.x,f.y,4,f.col);c.globalAlpha=1}
  for(const ob of OB){if(!onS(ob,10))continue;const r=ob.r*(ob.grow||1);circ(c,ob.x,ob.y,r,'rgba(200,50,94,.4)');c.strokeStyle='#c8325e';c.lineWidth=.8;c.beginPath();for(let i=0;i<4;i++){const a=i*.8+ob.x;c.moveTo(ob.x+Math.cos(a)*r,ob.y+Math.sin(a)*r);c.lineTo(ob.x-Math.cos(a)*r,ob.y-Math.sin(a)*r)}c.stroke()}
  if(RALLY){const a=Math.min(1,RALLY.t);circ(c,RALLY.x,RALLY.y,6+Math.sin(tNow*8)*1.5,null,'rgba(20,150,140,'+a+')',1.4)}
- for(const p of PK){if(p.type==='mut'){if(p.life>3||Math.floor(p.life*8)%2)drMut(c,p);continue}if(p.life<3&&Math.floor(p.life*8)%2)continue;if(p.type==='ag')ART.antigen(c,p.x,p.y);else if(p.type==='dna'){circ(c,p.x,p.y,7+Math.sin(p.t*10),'rgba(255,95,207,.5)','#7a0f5a',1);txt(c,'DNA',p.x,p.y-4,'#fff','center',FB,'#3a0a2a')}else{ART.orb(c,p.x,p.y,5.5+Math.sin(p.t*6));txt(c,'C3',p.x,p.y-4,'#3d2a00','center',FB)}}
+ for(const p of PK){if(p.type==='mut'){if(p.life>3||Math.floor(p.life*8)%2)drMut(c,p);continue}if(p.life<3&&Math.floor(p.life*8)%2)continue;if(p.type==='ag')ART.antigen(c,p.x,p.y);else if(p.type==='dna')ART.dna(c,p.x,p.y,p.t);else ART.c3(c,p.x,p.y,p.t)}
  germs.under(c,tNow);
  for(const e of E)if(e.friend&&onS(e))drEnemy(c,e);
  for(const e of E){if(e.friend||!onS(e,20))continue;
@@ -624,7 +624,7 @@ function drawWorld(){const P2=ART.PX,cx=Math.round(CAM.x*P2)/P2,cy=Math.round(CA
   if(e.kind==='spore'&&e.germ<1.2&&Math.floor(tNow*10)%2)circ(c,e.x,e.y,5,null,'#2fa36f',1);
   drEnemy(c,e)}
  for(const b of EB)if(b.type==='cloud'){const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r),al=Math.min(1,b.life);g.addColorStop(0,'rgba(170,210,40,'+.6*al+')');g.addColorStop(1,'rgba(170,210,40,0)');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,b.r,0,TAU);c.fill()}
- for(const a of AL){if(!onS(a,20))continue;if(a.type==='alv')drMac(c,a.x,a.y,a.r,a.t,a.dir,a.hit>0);else{drNeut(c,a.x,a.y,a.r,a.t,a.dir,a.hit>0,1);if(P.fren>0)circ(c,a.x,a.y,a.r+2,null,'rgba(20,150,140,.7)',1)}}
+ for(const a of AL){if(!onS(a,20))continue;if(a.type==='alv'){circ(c,a.x,a.y,a.r+3,'rgba(47,240,216,.14)','rgba(10,120,110,.8)',1);drMac(c,a.x,a.y,a.r,a.t,a.dir,a.hit>0)}else{drNeut(c,a.x,a.y,a.r,a.t,a.dir,a.hit>0,1);if(P.fren>0)circ(c,a.x,a.y,a.r+2,null,'rgba(20,150,140,.7)',1)}}
  germs.over(c);drFx(c);
  // aim guide, special preview
  const C=CELLS[R.cell],ca=Math.cos(P.dir),sa=Math.sin(P.dir),rng=C.rng;
@@ -775,7 +775,7 @@ function drawEnd(){const win=endInfo.win;menuBG(win?'lung':'skin');shade(.7);HIT
  button(x0,H-42,w,32,'CONTINUE',()=>{S='title';sel=0},true)}
 function drawCodex(){menuBG('gut');shade(.82);HIT=[];const e=CX[sel],ok=save.codex[e[0]],x0=colX(),w=colW();
  circ(T,x0+22,24,18,'rgba(255,255,255,.9)','#bda6d6',1.5);
- if(ok){const k=e[0];if(CELLS[k])CELLS[k].dr(T,x0+22,24,k==='macro'?12:10,tNow,0,false);else if(k==='alvmac')drMac(T,x0+22,24,12,tNow,0,false);else if(KD[k]){const d={kind:k,K:KD[k],x:x0+22,y:24,r:KD[k].r,t:tNow,a:tNow*.5,ops:0,hit:0,ctype:0,sporT:9,pts:k==='mrsa'?cluster(13,7):cluster(4,3.1),ft:9};T.save();T.translate(x0+22,24);const sc2=KD[k].elite?1.3:KD[k].ai?(k==='worm'?2:k==='adeno'?2.5:1.3):2.5;d.hp=1;d.max=0;T.scale(sc2,sc2);T.translate(-x0-22,-24);drEnemy(T,d);T.restore()}else txt(T,{protA:'Fc',toxin:'AB',dia:'IL8',inf:'!',fever:'°',ops:'C3b',comp:'C5a',adapt:'TB',memory:'M',net:'DNA',abx:'Rx',resist:'R'}[k]||'?',x0+22,20,'#6a2fb0','center',FB);
+ if(ok){const k=e[0];if(CELLS[k])CELLS[k].dr(T,x0+22,24,k==='macro'?12:10,tNow,0,false);else if(k==='alvmac')drMac(T,x0+22,24,12,tNow,0,false);else if(KD[k]){const d={kind:k,K:KD[k],x:x0+22,y:24,r:KD[k].r,t:tNow,a:tNow*.5,ops:0,hit:0,ctype:0,sporT:9,pts:k==='mrsa'?cluster(13,7):cluster(4,3.1),ft:9};T.save();T.translate(x0+22,24);const sc2=KD[k].elite?1.3:KD[k].ai?(k==='worm'?2:k==='adeno'?2.5:1.3):2.5;d.hp=1;d.max=0;T.scale(sc2,sc2);T.translate(-x0-22,-24);drEnemy(T,d);T.restore()}else if(k==='net')ART.dna(T,x0+22,24,tNow);else if(k==='ops'||k==='comp')ART.c3(T,x0+22,24,tNow);else txt(T,{protA:'Fc',toxin:'AB',dia:'IL8',inf:'!',fever:'°',adapt:'TB',memory:'M',abx:'Rx',resist:'R'}[k]||'?',x0+22,20,'#6a2fb0','center',FB);
   txt(T,e[2].toUpperCase(),x0+48,12,'#fff','left',FB);txt(T,{cell:'Immune cell',germ:'Germ and its weapons',idea:'How immunity works'}[e[1]],x0+48,24,'#ffd23f')}
  else{txt(T,'?',x0+22,16,'#6b4f99','center',F16);txt(T,'NOT YET DISCOVERED',x0+48,12,'#a996c8','left',FB);txt(T,'Meet it in a run to fill this entry.',x0+48,24,'#a996c8')}
  let y=48;if(ok)wrap(T,e[3],w).forEach(l=>{txt(T,l,x0,y,'#eadff2');y+=9});
