@@ -1,0 +1,12 @@
+{
+  "name": "germ-warfare",
+  "private": true,
+  "description": "Tests only. The game itself has no build step and no dependencies.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/silkscreen": "5.2.8",
+    "@playwright/test": "1.63.0"
+  }
+}

@@ -35,4 +35,21 @@ JavaScript, with no build step.
 Open it in a browser to play locally. GitHub Pages serves it from the root of
 `main`.
 
+### Tests
+
+```
+npm install
+npx playwright install chromium   # once
+npm test
+```
+
+The tests play the real game in a browser, on a portrait phone first: a whole
+run through all nine levels, every germ, boss and upgrade, the controls, saved
+progress, and every screen at four sizes. They run on every pull request, in
+Chromium and in WebKit (Safari's engine). Set `BROWSER=webkit` to run them that
+way yourself. The game itself still has no dependencies.
+
+The files in `tests/fixtures/` are saves as players have them today. If a change
+stops them loading, fix the game rather than the files.
+
 Text in the game and the documentation is in British English.
