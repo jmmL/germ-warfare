@@ -25,6 +25,7 @@ canvas{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:cri
 <script src="art.js"></script>
 <script src="bosses.js"></script>
 <script src="germs.js"></script>
+<script src="demo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -608,11 +609,12 @@ function shade(a){T.fillStyle='rgba(20,12,32,'+a+')';T.fillRect(0,0,W,H)}
 function hbar(x,y,w,h,v,col,label,flash){T.fillStyle='#120a1c';T.fillRect(x,y,w,h);T.fillStyle=col;T.fillRect(x,y,Math.round(w*clamp(v,0,1)),h);T.strokeStyle=flash?'#ff4a5a':'#6b4f99';T.lineWidth=1;T.strokeRect(x-.5,y-.5,w+1,h+1);txt(T,label,x+2,y,'#fff','left',F8,'#120a1c')}
 
 /* ---------- draw: play ---------- */
+function drawNet(c,n){const al=Math.min(1,n.life/1.5);c.strokeStyle='rgba(70,150,240,'+(.7*al)+')';c.lineWidth=.7;c.beginPath();for(let i=0;i<18;i++){const a1=(n.seed+i*2.39)%TAU,a2=(n.seed*1.7+i*1.31)%TAU,r1=n.r*((i*.37)%1),r2=n.r*((i*.61+.3)%1);c.moveTo(n.x+Math.cos(a1)*r1,n.y+Math.sin(a1)*r1);c.lineTo(n.x+Math.cos(a2)*r2,n.y+Math.sin(a2)*r2)}c.stroke();circ(c,n.x,n.y,n.r,'rgba(140,200,255,'+(.14*al)+')','rgba(70,150,240,'+(.5*al)+')',.7)}
 function drawWorld(){const P2=ART.PX,cx=Math.round(CAM.x*P2)/P2,cy=Math.round(CAM.y*P2)/P2;T.fillStyle=LV.wallCol;T.fillRect(0,0,W,H);
  const sx=Math.max(0,cx),sy=Math.max(0,cy),sw=Math.min(WW,cx+W)-sx,sh=Math.min(LV.len,cy+H)-sy;if(sw>0&&sh>0)T.drawImage(LV.img,sx*LV.px,sy*LV.px,sw*LV.px,sh*LV.px,sx-cx,sy-cy,sw,sh);ART.depth(T,W,H,CAM.x,CAM.y,org().song,tNow);
  T.save();T.translate(-cx,-cy);const c=T;
  if(!LV.boss&&cy<LV.exitY+60){const g=c.createLinearGradient(0,0,0,LV.exitY+30);g.addColorStop(0,'rgba(62,224,208,.55)');g.addColorStop(1,'rgba(62,224,208,0)');c.fillStyle=g;c.fillRect(0,0,WW,LV.exitY+30);const mx=(Lx(20)+Rx(20))/2;txt(c,'DEEPER',mx,14+Math.sin(tNow*4)*2,'#0f5f58','center',F16,'rgba(255,255,255,.6)')}
- for(const n of NETS){const al=Math.min(1,n.life/1.5);c.strokeStyle='rgba(70,150,240,'+(.7*al)+')';c.lineWidth=.7;c.beginPath();for(let i=0;i<18;i++){const a1=(n.seed+i*2.39)%TAU,a2=(n.seed*1.7+i*1.31)%TAU,r1=n.r*((i*.37)%1),r2=n.r*((i*.61+.3)%1);c.moveTo(n.x+Math.cos(a1)*r1,n.y+Math.sin(a1)*r1);c.lineTo(n.x+Math.cos(a2)*r2,n.y+Math.sin(a2)*r2)}c.stroke();circ(c,n.x,n.y,n.r,'rgba(140,200,255,'+(.14*al)+')','rgba(70,150,240,'+(.5*al)+')',.7)}
+ for(const n of NETS)drawNet(c,n);
  for(const f of FX)if(f.stain){c.globalAlpha=f.life/f.max*.6;circ(c,f.x,f.y,4,f.col);c.globalAlpha=1}
  for(const ob of OB){if(!onS(ob,10))continue;const r=ob.r*(ob.grow||1);circ(c,ob.x,ob.y,r,'rgba(200,50,94,.4)');c.strokeStyle='#c8325e';c.lineWidth=.8;c.beginPath();for(let i=0;i<4;i++){const a=i*.8+ob.x;c.moveTo(ob.x+Math.cos(a)*r,ob.y+Math.sin(a)*r);c.lineTo(ob.x-Math.cos(a)*r,ob.y-Math.sin(a)*r)}c.stroke()}
  if(RALLY){const a=Math.min(1,RALLY.t);circ(c,RALLY.x,RALLY.y,6+Math.sin(tNow*8)*1.5,null,'rgba(20,150,140,'+a+')',1.4)}
@@ -684,16 +686,23 @@ function drawTitle(){menuBG('skin');shade(.25);HIT=[];const ty=Math.max(10,Math.
  txt(T,(!AC||AC.state!=='running')&&!save.mute?'Tap or press a key for sound':'BEST '+(save.hi||0)+' · RUNS '+save.runs+' · WINS '+save.wins+' · IMMUNITY '+Object.keys(save.mem).length+'/3',W/2,H-12,'#eadff2','center',F8,'#2b1c40')}
 function toggleAuto(){save.auto=save.auto?0:1;persist()}
 function toggleMute(){save.mute=save.mute?0:1;persist();if(MG)MG.gain.value=save.mute?0:.6}
+const demo3=SPECIALDEMO({circ,txt,FB,germK:KD.staph,net:drawNet,enemy:(c,e)=>drEnemy(c,e),label:k=>CELLS[k].btn,
+ cell:(c,k,x,y,t,dir)=>CELLS[k].dr(c,x,y,CELLS[k].r,t,dir,false),ally:(c,x,y,r,t,dir)=>drNeut(c,x,y,r,t,dir,false,1),
+ floor:(c,x,y,w,h)=>{const t=TILES.lung;if(!t.pat)t.pat=tilePat(T,t.open);c.fillStyle=t.pat;c.fillRect(x,y,w,h)}});
+let demoCell=null,demoAt=0;
 function drawSelect(){menuBG('lung');shade(.55);HIT=[];const k=CORDER[sel],C=CELLS[k],ok=save.unl[k],side=H<300&&W>=400,x0=side?6:colX(),w=side?W-150:colW();txt(T,'CHOOSE YOUR CELL',W/2,6,'#ffd0e4','center',FB);
- const tx=x0+68,tw=w-74,lines=[];let y=24;const add=(s,col,font,gap=0)=>{y+=gap;for(const l of wrap(T,s,tw,font)){lines.push([l,y,col,font]);y+=9}};
- add(ok?C.name.toUpperCase():'LOCKED','#fff',FB);y+=2;
+ const tx=x0+6,tw=w-12,lines=[];let y=23;const add=(s,col,font,gap=0)=>{y+=gap;for(const l of wrap(T,s,tw,font)){lines.push([l,y,col,font]);y+=9}};
+ add(ok?C.name.toUpperCase():'LOCKED','#fff',FB);y+=1;
  if(ok){add(C.desc,'#eadff2');add('SPECIAL: '+C.spec,'#ff7ab8',FB,3);add(C.sdesc,'#eadff2');add('HOW TO USE IT','#ffd23f',FB,3);add(howSpecial(k),'#ffd23f')}
  else add('To unlock: '+C.lock+'.','#eadff2');
- const ph=Math.max(108,y-18+(ok?14:6));
- panel(x0,18,w,ph);circ(T,x0+34,60,26,'rgba(255,255,255,.88)','#bda6d6',1.5);if(ok)C.dr(T,x0+34,60,Math.min(C.r*2.4,18),tNow,Math.sin(tNow)*.6,false);else txt(T,'?',x0+34,52,'#6b4f99','center',F16);
- for(const[l,ly,col,font]of lines)txt(T,l,tx,ly,col,'left',font);
+ const ph=y-18+(ok?14:4);
+ panel(x0,18,w,ph);for(const[l,ly,col,font]of lines)txt(T,l,tx,ly,col,'left',font);
  if(ok)txt(T,'HEALTH '+C.hp+' · SPEED '+C.spd+' · RESERVES '+C.res,x0+6,18+ph-11,'#a996c8');
- const bx=side?x0+w+6:x0,bw=side?W-bx-6:w,y0=side?18:18+ph+6,rh=clamp(Math.floor((H-y0-16)/4),18,side?40:30);
+ /* the demo fills what the text and buttons leave; tight screens shorten the buttons to make room */
+ const top=18+ph+4,rh=side?clamp(Math.floor((H-34)/4),18,40):clamp(Math.floor((H-top-84)/4),20,30),dh=Math.min(130,side?H-top-18:H-top-4*rh-20);
+ if(k!==demoCell){demoCell=k;demoAt=tNow}
+ const shown=ok&&dh>=44;if(shown)demo3.draw(T,k,x0,top,w,dh,tNow-demoAt,padOn()?'pad':touchMode.on?'touch':'keys');
+ const bx=side?x0+w+6:x0,bw=side?W-bx-6:w,y0=side?18:shown?top+dh+4:top+2;
  CORDER.forEach((c2,i)=>{const u=save.unl[c2];button(bx,y0+i*rh,bw,rh-3,u?CELLS[c2].name.toUpperCase():'??? LOCKED',()=>{if(sel===i&&u)startRun(c2);sel=i},sel===i,rh>=24?(u?(sel===i?'tap again to start':CELLS[c2].spec):CELLS[c2].lock):null)});
  button(4,H-14,44,12,'BACK',()=>{S='title';sel=0})}
 function drawOrgan(){const o=org();menuBG(o.song);shade(.6);HIT=[];const x0=colX(),w=colW();let y=8;
@@ -824,6 +833,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;mus
  if(!frozen&&(S==='play'||S==='pause'||S==='upgrade'))for(const f of FX){f.life-=sdt;if(!f.ring&&!f.ghost){f.x+=f.vx*sdt;f.y+=f.vy*sdt;if(!f.text){f.vx*=.9;f.vy*=.9}}}
  FX=FX.filter(f=>f.life>0);if(banner&&!frozen&&S!=='pause'){banner[1]-=dt;if(banner[1]<=0)banner=null}
  if(!frozen)for(const k in edge)delete edge[k];
+ if(S!=='select')demoCell=null;
  $('share').style.display=S==='title'?'':'none';
  T.save();if(shake>0&&S==='play'){T.translate(Math.round(rnd(-shake,shake)*.4),Math.round(rnd(-shake,shake)*.4));shake=Math.max(0,shake-dt*30)}
  if(S==='title')drawTitle();else if(S==='select')drawSelect();else if(S==='organ')drawOrgan();else if(S==='play'){drawWorld();T.restore();T.save();if(flashT>0){T.fillStyle='rgba(255,255,255,'+Math.min(.45,flashT*2)+')';T.fillRect(0,0,W,H)}drawHUD();if(card){drawCard()}else drawToast();drawTouch();if(!(card&&card.hold))drawBanner()}else if(S==='upgrade')drawUpgrade();else if(S==='route')drawRoute();else if(S==='pause')drawPause();else if(S==='end')drawEnd();else if(S==='codex')drawCodex();else if(S==='marrow')drawMarrow();else if(S==='howto')drawHow();
