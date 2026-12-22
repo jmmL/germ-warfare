@@ -41,7 +41,7 @@ make(A){
  function direct(dt){for(const q of lobs){q.t-=dt;if(q.t<=0&&!q.done){q.done=1;A.ring(q.x,q.y,'#6f9a2a',3,q.r,.35);A.fx(q.x,q.y,'#c6e66a',14,60,.6);A.sfx('tox');if(Math.hypot(A.P.x-q.x,A.P.y-q.y)<q.r+A.P.r*.3)A.dmgPlayer(7)}}
   lobs=lobs.filter(q=>!q.done);
   if(A.LV.boss||A.room.cleared||A.room.mop||A.CAM.y<A.LV.exitY+120)return;
-  wait-=dt;if(wait>0)return;const t=tier();wait=Math.max(2.6,5-t*.3)*A.gap();
+  wait-=dt;if(wait>0)return;const t=tier();wait=Math.max(2.6,5-t*.3);
   let big=0;for(const e of A.E)if(!e.dead&&e.K.ai&&e.K.ai!=='dart')big++;
   if(big>=5+A.R.oi*2){wait=1.5;return}
   if(first){pack(first);first=null;return}

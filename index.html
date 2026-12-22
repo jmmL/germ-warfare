@@ -232,16 +232,16 @@ const tilePat=(c,im)=>{const p=c.createPattern(im,'repeat'),k=128/im.width;p.set
 function makeVig(){const c=mk(W,H),x=c.getContext('2d'),g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(20,8,30,0)');g.addColorStop(1,'rgba(20,8,30,.38)');x.fillStyle=g;x.fillRect(0,0,W,H);VIG=c}
 
 /* ---------- difficulty: hard is the game as tuned, easy steps down from it ----------
-   dmg: harm to your cell. tissue: harm to the body. hp: germ health. waves: germs a wave. gap: time between shots and arrivals.
+   dmg: harm to your cell. tissue: harm to the body. hp: germ health. gap: time between germ shots.
+   Germs arrive as thick on easy as on hard.
    mutants: mutant chance. pace: how fast a miniboss or boss can be worn down. res: extra reserve cells. */
 const DIFF={
- hard:{name:'HARD',sub:'germs at full strength',dmg:1,tissue:1,hp:1,waves:1,gap:1,mutants:1,pace:1,res:0},
- easy:{name:'EASY',sub:'weaker germs, a spare cell',dmg:.6,tissue:.5,hp:.75,waves:.75,gap:1.35,mutants:.5,pace:1.3,res:1}};
-/* the first four levels of a run ease you in, on either difficulty. len: level length. waves: germs */
-const EARLY=[{len:.85,waves:.85},{len:.9,waves:.9},{hp:.85,pace:1.15},{len:.95,waves:.95}];
+ hard:{name:'HARD',sub:'germs at full strength',dmg:1,tissue:1,hp:1,gap:1,mutants:1,pace:1,res:0},
+ easy:{name:'EASY',sub:'weaker germs, a spare cell',dmg:.6,tissue:.5,hp:.75,gap:1.35,mutants:.5,pace:1.3,res:1}};
+/* the first four levels of a run ease you in, on either difficulty. len: level length. Germs stay as thick: they are only shorter */
+const EARLY=[{len:.75},{len:.82},{hp:.85,pace:1.15},{len:.9}];
 const diff=()=>DIFF[R.diff]||DIFF.hard;
 const early=k=>(EARLY[R.oi*3+R.room]||{})[k]||1;
-const waveSize=()=>diff().waves*early('waves'),arrivalGap=()=>diff().gap/early('waves');
 const harm=n=>R.tissue-=n*diff().tissue;
 function toggleDiff(){save.diff=save.diff==='easy'?'hard':'easy';persist()}
 
@@ -267,9 +267,9 @@ function camUpdate(dt,snap){const[tx,ty]=camTarget();if(snap){CAM.x=tx;CAM.y=ty;
 const onS=(e,m=12)=>e.y>CAM.y-m&&e.y<CAM.y+H+m&&e.x>CAM.x-m&&e.x<CAM.x+W+m;
 
 /* waves: readable formations that escalate towards the exit, with rest beats */
-function buildWaves(o){const ws=[];let y=LV.len-H-30,k=0;while(y>LV.exitY+200){const f=1-y/LV.len;const el=(R.room===0&&f>.45&&!ws.some(w=>w.t==='elite'))||(R.room===1&&((f>.3&&ws.filter(w=>w.t==='elite').length===0)||(f>.7&&ws.filter(w=>w.t==='elite').length===1)));if(el)ws.push({y,t:'elite',n:Math.round((18+R.oi*6)*waveSize())});else if(k%7===6)ws.push({y,t:'rest'});else ws.push({y,t:pick(o.pats),n:Math.round((17+f*16+R.room*5+R.oi*5)*(R.hot?1.35:1)*.82*waveSize())});y-=rnd(68,95);k++}
- if(R.hot){const w=ws.find(w=>w.t!=='elite'&&w.y<LV.len*.3);if(w){w.t='elite';w.n=Math.round((20+R.oi*6)*waveSize())}}
- ws.push({y:LV.exitY+110,t:'colony',n:Math.round((48+R.room*8+R.oi*10)*waveSize())});LV.waves=ws;LV.wi=0}
+function buildWaves(o){const ws=[];let y=LV.len-H-30,k=0;while(y>LV.exitY+200){const f=1-y/LV.len;const el=(R.room===0&&f>.45&&!ws.some(w=>w.t==='elite'))||(R.room===1&&((f>.3&&ws.filter(w=>w.t==='elite').length===0)||(f>.7&&ws.filter(w=>w.t==='elite').length===1)));if(el)ws.push({y,t:'elite',n:Math.round(18+R.oi*6)});else if(k%7===6)ws.push({y,t:'rest'});else ws.push({y,t:pick(o.pats),n:Math.round((17+f*16+R.room*5+R.oi*5)*(R.hot?1.35:1)*.82)});y-=rnd(68,95);k++}
+ if(R.hot){const w=ws.find(w=>w.t!=='elite'&&w.y<LV.len*.3);if(w){w.t='elite';w.n=Math.round(20+R.oi*6)}}
+ ws.push({y:LV.exitY+110,t:'colony',n:48+R.room*8+R.oi*10});LV.waves=ws;LV.wi=0}
 function fireWave(w){const o=org(),y0=CAM.y,cx=(Lx(y0)+Rx(y0))/2,hw=(Rx(y0)-Lx(y0))/2-14,mx=()=>wpick(o.mix),n=w.n||0,q=(d,k,x,oy,vx,vy)=>Q.push({d,k,x,oy:oy||0,vx:vx||0,vy:vy||0});
  switch(w.t){
  case'line':for(let i=0;i<n;i++){const h=Math.ceil(n/2);q(0,mx(),cx-hw+((i%h)+.5)*(2*hw/h),i<h?0:14)}break;
@@ -348,7 +348,7 @@ function recruit(n){for(let i=0;i<n;i++){if(AL.filter(a=>a.type==='neut').length
 function goAdaptive(mem){R.adaptive=true;if(room)room.wave=1;sfx('adapt');banner=[mem?'IMMUNE MEMORY':'ADAPTIVE RESPONSE',1.6];seen(mem?'memory':'adapt');seen('ops')}
 function hostiles(){let n=0;for(const e of E)if(!e.friend&&!e.dead)n++;return n}
 
-const germs=GERMS.make({gap:()=>arrivalGap(),get E(){return E},get P(){return P},get R(){return R},get LV(){return LV},get CAM(){return CAM},get room(){return room},get W(){return W},get H(){return H},
+const germs=GERMS.make({get E(){return E},get P(){return P},get R(){return R},get LV(){return LV},get CAM(){return CAM},get room(){return room},get W(){return W},get H(){return H},
  banner:b=>banner=b,spawn:(k,x,y)=>spawn(k,x,y),kill:(e,c)=>kill(e,c),hurt:(e,d,c)=>hurt(e,d,c),dmgPlayer:n=>dmgPlayer(n),contain:(o,r)=>contain(o,r),pushOut:o=>pushOut(o),Lx:y=>Lx(y),Rx:y=>Rx(y),onS:(e,m)=>onS(e,m),sfx:k=>sfx(k),ring:(...a)=>ring(...a),fx:(...a)=>fx(...a)});
 
 /* ---------- combat ---------- */
@@ -598,7 +598,7 @@ function startEvent(k){const v=EVS[k];room.ev=k;room.evLeft=v[1];room.evTick=0;b
 function sideGerm(){const s=Math.random()<.5?-1:1,y=CAM.y+rnd(H*.05,H*.8),x=s<0?Lx(y)+6:Rx(y)-6;if((x-P.x)**2+(y-P.y)**2<70*70)return;const e=spawn(wpick(org().mix),x,y);e.vx=-s*60;mutant(e)}
 function director(dt){if(R.odT>0){R.odT-=dt;if(R.odT<=0)R.od=null}
  if(room.cleared||room.mop)return;
- room.trickle-=dt;if(room.trickle<=0){room.trickle=(1.1-R.oi*.12-R.room*.05)*(R.hot?.75:1)*arrivalGap();if(hostiles()<(LV.boss?22:70+R.oi*20))for(let i=0;i<(LV.boss?1:2+R.oi);i++)sideGerm()}
+ room.trickle-=dt;if(room.trickle<=0){room.trickle=(1.1-R.oi*.12-R.room*.05)*(R.hot?.75:1);if(hostiles()<(LV.boss?22:70+R.oi*20))for(let i=0;i<(LV.boss?1:2+R.oi);i++)sideGerm()}
  if(room.evLeft>0){room.evLeft-=dt;room.evTick-=dt;const k=room.ev;if(room.evTick<=0){
    if(k==='swarm'){room.evTick=.14;if(hostiles()<180){sideGerm();sideGerm()}}
    else if(k==='cascade'){room.evTick=.45;const l=E.filter(e=>!e.dead&&!e.friend&&!e.K.inv&&onS(e));if(l.length){const t=pick(l);ring(t.x,t.y,'#ffd23f',3,34,.35);shake=Math.max(shake,4);sfx('boom');for(const e of E)if(!e.dead&&!e.friend&&d2(e,t)<34*34){opsonize(e,4);hurt(e,4,'boom')}}}
