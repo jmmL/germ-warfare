@@ -13,14 +13,14 @@ const hazard=h=>{h.t=0;HZ.push(h);return h};
 /* ---------- moves: each returns how long until the next one ---------- */
 const MOVES={
  /* aimed lunge along a marked lane, ending in a burst */
- charge(e,f){const a=aim(e),len=Math.min(230,Math.hypot(P().x-e.x,P().y-e.y)+70),warn=f.ph>1?.55:.75;
+ charge(e,f){const a=aim(e),len=Math.min(230,Math.hypot(P().x-e.x,P().y-e.y)+70),warn=f.ph>1?.55:.75;sfx('wcharge');
   hazard({k:'lane',own:e,x:e.x,y:e.y,a,len,w:e.r+5,warn,life:warn});e.act={k:'charge',a,wait:warn,go:len/330,burst:f.shot,n:10+f.ph*3};return warn+len/330+(f.ph>1?.45:.9)},
  /* globs lobbed at where you are and around you; they leave poison behind */
- carpet(e,f){const n=3+f.ph*2+(f.boss?2:0);for(let i=0;i<n;i++){const q=i?near(P().x,P().y,f.boss?110:80):{x:P().x,y:P().y};hazard({k:'zone',own:e,x:q.x,y:q.y,sx:e.x,sy:e.y,r:f.boss?24:20,warn:.95+i*.09,pool:f.pool,dmg:9})}sfx('blob');return f.boss?1.9:2.1},
+ carpet(e,f){const n=3+f.ph*2+(f.boss?2:0);for(let i=0;i<n;i++){const q=i?near(P().x,P().y,f.boss?110:80):{x:P().x,y:P().y};hazard({k:'zone',own:e,x:q.x,y:q.y,sx:e.x,sy:e.y,r:f.boss?24:20,warn:.95+i*.09,pool:f.pool,dmg:9})}sfx('wzone');return f.boss?1.9:2.1},
  /* a shockwave with one safe gap */
- shockwave(e,f){const n=f.ph>2?3:f.ph>1&&f.boss?2:1;let g=aim(e)+rnd(-1.2,1.2);for(let i=0;i<n;i++){hazard({k:'wave',own:e,x:e.x,y:e.y,gap:g,half:.55,warn:.6+i*.75,v:105,life:.6+i*.75+3,dmg:9});g+=rnd(.8,1.4)*pick([-1,1])}return 1.3+n*.75},
+ shockwave(e,f){const n=f.ph>2?3:f.ph>1&&f.boss?2:1;let g=aim(e)+rnd(-1.2,1.2);for(let i=0;i<n;i++){hazard({k:'wave',own:e,x:e.x,y:e.y,gap:g,half:.55,warn:.6+i*.75,v:105,life:.6+i*.75+3,dmg:9});g+=rnd(.8,1.4)*pick([-1,1])}sfx('wwave');return 1.3+n*.75},
  /* rotating toxin beams */
- beams(e,f){const n=f.boss?f.ph:2,dir=pick([-1,1]),a=aim(e)+Math.PI/n;hazard({k:'beam',own:e,n,a,spin:dir*(f.boss?.55+f.ph*.08:.7),warn:1,life:1+(f.boss?3.6:2.4),dmg:8});sfx('adapt');return f.boss?5:3.8},
+ beams(e,f){const n=f.boss?f.ph:2,dir=pick([-1,1]),a=aim(e)+Math.PI/n;hazard({k:'beam',own:e,n,a,spin:dir*(f.boss?.55+f.ph*.08:.7),warn:1,life:1+(f.boss?3.6:2.4),dmg:8});sfx('wbeam');return f.boss?5:3.8},
  /* rows of shot sweeping down the arena, each with a doorway */
  curtain(e,f){const rows=2+f.ph;e.act={k:'curtain',n:rows,cd:0,door:clamp(P().x+rnd(-50,50),api.Lx(P().y)+40,api.Rx(P().y)-40),shot:f.shot};return rows*.6+1.2},
  spiral(e,f){e.spiral=1.6+f.ph*.3;return e.spiral+.5},

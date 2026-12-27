@@ -6,7 +6,6 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@fontsource/silkscreen": "5.2.8",
     "@playwright/test": "1.63.0"
   }
 }

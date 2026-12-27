@@ -44,6 +44,7 @@ test('a whole run can be won: nine levels, three bosses, every choice in between
   else throw new Error('unexpected screen '+screen);
  }
  expect(await game.screen()).toBe('end');
+ expect(await game.eval('endInfo.why')).toBe('All three tissues saved');
  expect(await game.eval('endInfo.win')).toBe(true);
  expect(seen.length).toBe(9);
  expect(await game.eval('[R.rooms,save.wins,save.unl.helper,save.unl.macro,save.unl.plasma,Object.keys(save.mem).length]')).toEqual([9,1,1,1,1,3]);

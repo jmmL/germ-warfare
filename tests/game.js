@@ -7,10 +7,8 @@ const fs=require('fs'),path=require('path');
 const base=require('@playwright/test');
 
 const ROOT=path.join(__dirname,'..'),ORIGIN='http://germ.test';
-const FONTS=path.join(ROOT,'node_modules/@fontsource/silkscreen/files');
-const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json','.woff2':'font/woff2'};
 const HOOK='window.__eval=code=>eval(code);';
-const FONT_CSS=[400,700].map(w=>`@font-face{font-family:'Silkscreen';font-weight:${w};src:url(${ORIGIN}/font-${w}.woff2) format('woff2')}`).join('');
 
 function page_setup(seed){
  let s=seed>>>0;
@@ -39,10 +37,7 @@ class Game{
    if(save)localStorage.setItem('germwarfare.save.v1',JSON.stringify(save));if(run)localStorage.setItem('germwarfare.run.v1',JSON.stringify(run))},[save,run]);
   await page.route('**/*',route=>{
    const url=new URL(route.request().url());
-   if(url.hostname==='fonts.googleapis.com')return route.fulfill({contentType:'text/css',headers:{'access-control-allow-origin':'*'},body:FONT_CSS});
    if(url.origin!==ORIGIN)return route.abort();
-   const font=url.pathname.match(/^\/font-(\d+)\.woff2$/);
-   if(font)return route.fulfill({contentType:'font/woff2',headers:{'access-control-allow-origin':'*'},path:path.join(FONTS,`silkscreen-latin-${font[1]}-normal.woff2`)});
    const file=path.join(ROOT,url.pathname==='/'?'index.html':url.pathname);
    if(!fs.existsSync(file)){this.errors.push('missing file: '+url.pathname);return route.fulfill({status:404,body:''})}
    let body=fs.readFileSync(file);
