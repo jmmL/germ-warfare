@@ -444,7 +444,7 @@ function volley(a,main){const C=R.cell,x=P.x+Math.cos(a)*P.r,y=P.y+Math.sin(a)*P
  else{shoot(x,y,a,150,{type:'cyto',r:3,dmg:3,life:.6});sfx('blob')}}
 function netAt(){let dx=Math.cos(P.dir)*40,dy=Math.sin(P.dir)*40;if(P.src==='m'){dx=mouse.x+CAM.x-P.x;dy=mouse.y+CAM.y-P.y}else if(P.auto){dx=P.auto.x-P.x;dy=P.auto.y-P.y}const l=Math.hypot(dx,dy);if(l>90){dx*=90/l;dy*=90/l}const q={x:P.x+dx,y:P.y+dy};contain(q,8);return q}
 function special(){const C=R.cell;sfx('spec');
- if(C==='neut'){const q=netAt();NETS.push({x:q.x,y:q.y,r:32,life:6,max:6,seed:rnd(99)});R.inf+=4;seen('net');P.hp=Math.max(1,P.hp-2)}
+ if(C==='neut'){const q=netAt();NETS.push({x:q.x,y:q.y,r:32,life:6,max:6,seed:rnd(99)});R.inf+=6;seen('net');P.hp=Math.max(1,P.hp-2)}
  else if(C==='macro'){P.lunge=.26;P.ldx=Math.cos(P.dir);P.ldy=Math.sin(P.dir);R.inf+=2}
  else if(C==='plasma'){ring(P.x,P.y,'#ffd23f',4,70,.5);for(const e of E)if(!e.friend&&d2(e,P)<70*70)opsonize(e,8);recruit(2);R.inf+=6;seen('comp');seen('ops')}
  else{recruit(2);P.fren=6;R.inf+=9;ring(P.x,P.y,'#3ee0d0',4,50,.5)}}
@@ -564,7 +564,7 @@ function upPlay(dt){const o=org(),C=CELLS[R.cell],gp=readPad(),M=R.mods;P.t+=dt;
  for(const ob of OB)if(ob.grow<1)ob.grow=Math.min(1,(ob.grow||0)+dt*2);
  if(RALLY){RALLY.t-=dt;if(RALLY.t<=0)RALLY=null}
  // inflammation
- R.inf+=Math.min(nS,60)*.015*dt;R.inf-=R.inf*.06*M.infD*dt;R.inf=Math.max(0,R.inf);
+ R.inf+=Math.min(nS,60)*.015*dt;R.inf-=R.inf*.055*M.infD*dt;R.inf=Math.max(0,R.inf);
  if(R.inf>50)seen('fever');if(R.inf>75)harm((R.inf-75)*.08*dt);
  if(R.inf>=100){R.inf=70;harm(10);shake=10;R.warnLv=2;warn={lv:3,t:3.5};sfx('boom')}
  inflWarn();
