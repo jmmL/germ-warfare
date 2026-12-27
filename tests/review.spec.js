@@ -54,3 +54,24 @@ test('every file the offline copy saves is in the repository',async()=>{
  expect(files.length).toBeGreaterThan(8);
  for(const f of files)expect(fs.existsSync(path.join(ROOT,f)),f).toBe(true);
 });
+
+test('a level fought thoroughly is a sterile field, and one run through is not',async({game})=>{
+ await game.open();
+ for(const[kills,swept]of[[5,0],[5000,1]]){
+  await game.play();
+  await game.eval(`R.kills+=${kills};E=[];R.tissue=80;P.y=LV.exitY+5`);await game.step(3);
+  expect(await game.eval('[room.swept,R.sweeps||0,R.tissue>80]')).toEqual([swept,swept,!!swept]);
+ }
+});
+
+test('high contrast and both text sizes draw every reading screen',async({game})=>{
+ await game.open({save:{hc:1,smalltext:1,codex:{neut:1,comp:1}}});
+ const pages=await game.eval('HOW.length');
+ for(const small of[1,0]){
+  await game.eval(`save.smalltext=${small};S="howto"`);
+  for(let i=0;i<pages;i++){await game.eval(`howPage=${i}`);await game.step(3)}
+  await game.eval('S="codex";sel=cxSel=CX.findIndex(c=>c[0]==="comp")');await game.step(3);
+ }
+ await game.play();await game.eval('for(let i=0;i<8;i++)EB.push({type:"lk",x:P.x+i*8-30,y:P.y-60,vx:0,vy:5,r:2.6,life:5})');await game.seconds(1);
+ expect(await game.eval('save.hc')).toBe(1);
+});
