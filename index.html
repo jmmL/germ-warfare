@@ -273,7 +273,7 @@ const Lx=y=>LV.L[clamp((y/4)|0,0,LV.n-1)],Rx=y=>LV.R[clamp((y/4)|0,0,LV.n-1)];
 function contain(o,r){let ch=false;if(o.y<r+2){o.y=r+2;ch=true}if(o.y>LV.len-r-6){o.y=LV.len-r-6;ch=true}const l=Lx(o.y)+r,rr=Rx(o.y)-r;if(o.x<l){o.x=l;ch=true}else if(o.x>rr){o.x=rr;ch=true}
  for(const s of LV.isl){const dy=o.y-s.y,m=s.r+r;if(dy>m||dy<-m)continue;const dx=o.x-s.x,dd=Math.hypot(dx,dy)||1;if(dd<m){o.x=s.x+dx/dd*m;o.y=s.y+dy/dd*m;ch=true}}return ch}
 function wallHit(x,y){if(y<0||y>LV.len||x<Lx(y)||x>Rx(y))return true;for(const s of LV.isl){const dy=y-s.y;if(dy>s.r||dy<-s.r)continue;if((x-s.x)**2+dy*dy<s.r*s.r)return true}return false}
-function camTarget(){return[W>=WW?(WW-W)/2:clamp(P.x-W/2,0,WW-W),LV.len<=H?(LV.len-H)/2:clamp(P.y-H*.68,0,LV.len-H)]}
+function camTarget(){return[W>=WW?(WW-W)/2:clamp(P.x-W/2,0,WW-W),LV.len<=H?(LV.len-H)/2:clamp(P.y-H*(touchMode.on?.6:.68),0,LV.len-H)]}
 function camUpdate(dt,snap){const[tx,ty]=camTarget();if(snap){CAM.x=tx;CAM.y=ty;return}const k=1-Math.exp(-dt*5);CAM.x+=(tx-CAM.x)*k;CAM.y+=(ty-CAM.y)*k}
 const onS=(e,m=12)=>e.y>CAM.y-m&&e.y<CAM.y+H+m&&e.x>CAM.x-m&&e.x<CAM.x+W+m;
 
@@ -549,8 +549,8 @@ function upPlay(dt){const o=org(),C=CELLS[R.cell],gp=readPad(),M=R.mods;P.t+=dt;
    if(b.pierce-->0){b.last=e;continue}b.life=0;break}}}
  germs.bodies(PB);
  // enemy projectiles (hitbox is the white dot: half your cell)
- const hb=P.r*.45;
- for(const b of EB){b.life-=dt;if(b.type==='cloud'){b.r=Math.min(b.rm,b.r+30*dt);if(d2(b,P)<(b.r+hb)**2&&P.inv<=0&&P.dash<=0){P.hp-=5*dt*diff().dmg;if(P.hp<=0)playerDie()}for(const a of AL)if(d2(b,a)<b.r*b.r)a.hp-=3*dt;continue}
+ const hb=P.r*.45;P.gas=(P.gas||0)-dt;
+ for(const b of EB){b.life-=dt;if(b.type==='cloud'){b.r=Math.min(b.rm,b.r+30*dt);if(d2(b,P)<(b.r+hb)**2&&P.inv<=0&&P.dash<=0){P.hp-=5*dt*diff().dmg;if(P.gas<=0){P.gas=.45;sfx('hurt');fx(P.x,P.y,'#c8e64a',5,40,.4)}if(P.hp<=0)playerDie()}for(const a of AL)if(d2(b,a)<b.r*b.r)a.hp-=3*dt;continue}
   b.x+=b.vx*dt;b.y+=b.vy*dt;if(wallHit(b.x,b.y)||!onS(b,40))b.life=0;
   for(const ob of OB)if(d2(b,ob)<(ob.r+b.r)**2&&b.type!=='lk'){b.life=0;break}
   if(d2(b,P)<(hb+b.r)**2){if(P.dash>0||P.inv>0&&P.dash>-.15){if(!b.gz&&P.dash>0){b.gz=1;R.score+=5*mult();fx(b.x,b.y,'#fff',2,25,.3)}}else{dmgPlayer(b.type==='lk'?5:4);b.life=0;continue}}
@@ -728,6 +728,7 @@ function drawWorld(){const P2=ART.PX,cx=Math.round(CAM.x*P2)/P2,cy=Math.round(CA
  for(const f of FX){if(f.stain||f.bolt)continue;const a=f.life/f.max;if(f.ghost){c.globalAlpha=a*.5;CELLS[R.cell].dr(c,f.x,f.y,P.r,P.t,P.dir,true);c.globalAlpha=1}else if(f.text){c.globalAlpha=Math.min(1,a*2);txt(c,f.text,f.x,f.y,f.col,'center',FB,'#2b1446');c.globalAlpha=1}else if(f.ring){const r=f.r0+(f.r1-f.r0)*(1-a);circ(c,f.x,f.y,r,null,f.col,1.2*a+.2)}else{c.globalAlpha=a;c.fillStyle=f.col;c.fillRect(Math.round(f.x),Math.round(f.y),1,1);c.globalAlpha=1}}
  T.restore();T.drawImage(VIG,0,0);
  if(R.inf>50){T.fillStyle='rgba(255,80,40,'+(R.inf>75?.08+.04*Math.sin(tNow*6):.05)+')';T.fillRect(0,0,W,H)}
+ if(P.hp/P.max<.3&&!save.noflash){/* low health: a pulsing red edge */T.strokeStyle='rgba(255,40,60,'+(.35+.25*Math.sin(tNow*8))+')';T.lineWidth=6;T.strokeRect(0,HUDH,W,H-HUDH)}
  const bo=room&&room.bossE&&!room.bossE.dead?room.bossE:null;if(bo){const bw=Math.min(220,W-40),bx=(W-bw)/2;hbar(bx,HUDH+4,bw,7,bo.hp/bo.max,bo.inv>0?'#2fa36f':'#e2508a',org().bossName);T.fillStyle='#fff';for(let i=1,n=BF.phases(bo.kind);i<n;i++)T.fillRect(bx+Math.round(bw*i/n),HUDH+4,1,7)}}
 function drawBanner(){if(!banner)return;const[t,l]=banner,a=Math.min(1,l*2),y=Math.round(H*.34);T.globalAlpha=a;T.fillStyle='rgba(29,20,48,.8)';T.fillRect(0,y,W,22);T.font=F16;const big=T.measureText(t).width<W-8;txt(T,t,W/2,y+(big?3:7),'#fff','center',big?F16:FB,'#e2508a');T.globalAlpha=1}
 function drawHUD(){const o=org();HIT=[];T.fillStyle='rgba(20,12,32,.82)';T.fillRect(0,0,W,HUDH);T.fillStyle='#6b4f99';T.fillRect(0,HUDH,W,1);
