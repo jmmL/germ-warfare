@@ -11,9 +11,9 @@ mutation to take or leave, you choose an adaptation and a route between levels,
 some mutation pairs fuse into combos, a long kill chain fires you up, and every
 run earns memory T cells for permanent upgrades. Expect mutant germs and sudden
 crises on the way. Pick Hard
-(the default) or Easy on the title screen.
+(the default) or Easy on the title screen. Each win on your hardest setting opens a Sepsis tier above it.
 A run in progress is saved at the start of each level, and you can add the game
-to your phone's home screen to play it full screen. A roguelite with Lymph Notes full of
+to your phone's home screen to play it full screen, with or without a connection. A roguelite with Lymph Notes full of
 immunology facts. A game, not medical advice.
 
 ## Controls
@@ -31,7 +31,8 @@ immunology facts. A game, not medical advice.
 
 The game is `index.html`, with its pixel art in `art.js` and the special germs
 in `germs.js`, boss fights in `bosses.js` (the special demos on the cell select page are in `demo.js`): canvas and plain
-JavaScript, with no build step.
+JavaScript, with no build step. `sw.js` keeps a copy on the device for offline play, and the
+pixel font (Silkscreen, under the Open Font License in `fonts/LICENSE`) is in `fonts/`.
 Open it in a browser to play locally. GitHub Pages serves it from the root of
 `main`.
 
