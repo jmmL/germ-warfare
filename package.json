@@ -3,9 +3,13 @@
   "private": true,
   "description": "Tests only. The game itself has no build step and no dependencies.",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "lint": "eslint ."
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-html": "^8.2.1",
+    "globals": "^17.15.1"
   }
 }

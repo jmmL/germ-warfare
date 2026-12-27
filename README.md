@@ -46,7 +46,7 @@ npm test
 
 The tests play the real game in a browser, on a portrait phone first: a whole
 run through all nine levels, every germ, boss and upgrade, the controls, saved
-progress, and every screen at four sizes. They run on every pull request, in
+progress, and every screen at four sizes. They run on every pull request, after a quick lint check (`npm run lint`) for mistyped names, in
 Chromium and in WebKit (Safari's engine). Set `BROWSER=webkit` to run them that
 way yourself. The game itself still has no dependencies.
 
