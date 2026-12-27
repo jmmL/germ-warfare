@@ -413,7 +413,7 @@ function ring(x,y,col,r0,r1,life){FX.push({ring:1,x,y,r0,r1,col,life,max:life})}
 function ftxt(x,y,s,col){FX.push({text:s,x,y,vx:0,vy:-18,life:1,max:1,col})}
 function opsonize(e,t){if(e.friend||e.kind==='spore')return;if(e.kind.startsWith('staph')||e.kind==='abscess'||e.kind==='mrsa'){t*=.45;seen('protA')}e.ops=Math.max(e.ops,t)}
 function dmgMul(e){let m=R.mods.dmg*(R.adaptive?1.25:1)*(R.inf>50?1.15:1);if(e.ops>0)m*=1.5*R.mods.fc;if(e.shld>0)m*=.3;if(e.K.cap&&e.ops<=0)m*=e.K.boss?.35:e.K.elite?.45:.55;return m}
-function hurt(e,d,cause){if(e.dead||e.friend||e.inv>0||e.K.inv)return false;let x=d*dmgMul(e);if(e.bank!==undefined){x=Math.max(0,Math.min(x,e.bank,e.hp-e.floor));e.bank-=x}e.hp-=x;e.hit=.07;if(e.kind==='pboss'&&e.sp<=0){e.sp=1.4;cloud(e.x+rnd(-8,8),e.y+rnd(-8,8),.6)}if(e.hp<=0)kill(e,cause);return true}
+function hurt(e,d,cause){if(e.dead||e.friend||e.inv>0||e.K.inv)return false;let x=d*dmgMul(e);if(e.bank!==undefined){/* a soft cap: damage past what the boss can soak still counts, at 30% */const over=Math.max(0,x-e.bank);x=Math.max(0,Math.min(Math.min(x,e.bank)+over*.3,e.hp-e.floor));e.bank=Math.max(0,e.bank-x)}e.hp-=x;e.hit=.07;if(e.kind==='pboss'&&e.sp<=0){e.sp=1.4;cloud(e.x+rnd(-8,8),e.y+rnd(-8,8),.6)}if(e.hp<=0)kill(e,cause);return true}
 function kill(e,cause){if(e.dead)return;e.dead=1;R.kills++;R.inf+=.05;sfx('kill');scoreKill(e);if(e.K.boss)shake=10;
  if(FX.length<700||e.K.boss){const col=e.K.col||(e.kind==='cdiff'?'#c2185b':'#6a2fb0');fx(e.x,e.y,col,e.K.boss?70:9,e.K.boss?140:80);if(FX.length<500)ring(e.x,e.y,col,2,e.r*3,.22)}
  if(!e.K.boss)shake=Math.max(shake,1.6);
@@ -559,12 +559,12 @@ function upPlay(dt){const o=org(),C=CELLS[R.cell],gp=readPad(),M=R.mods;P.t+=dt;
  // pickups
  for(const p of PK){p.t+=dt;p.life-=dt;p.vx*=.92;p.vy*=.92;const dd=Math.sqrt(d2(p,P));if(p.type!=='mut'&&dd<(p.type==='ag'?70:46)){p.vx+=(P.x-p.x)/dd*300*dt;p.vy+=(P.y-p.y)/dd*300*dt}p.x+=p.vx*dt;p.y+=p.vy*dt;
   if(p.type==='mut'){p.y=clamp(p.y,CAM.y+HUDH+22,CAM.y+H-110);contain(p,14);if(p.t>.7&&d2(p,P)<(P.r+11)**2){p.life=0;takeMut(p.u)}continue}
-  if(dd<P.r+3){p.life=0;sfx('pick');if(p.type==='ag'){if(!R.adaptive){R.ag=Math.min(100,R.ag+3*M.ag);if(R.ag>=100)goAdaptive(false)}}else if(p.type==='dna')overdrive();else{P.c3=7;ring(P.x,P.y,'#ffd23f',2,16,.3);seen('ops')}}}
+  if(dd<P.r+3){p.life=0;sfx('pick');if(p.type==='ag'){if(!R.adaptive){R.ag=Math.min(100,R.ag+1.2*M.ag);if(R.ag>=100)goAdaptive(false)}}else if(p.type==='dna')overdrive();else{P.c3=7;ring(P.x,P.y,'#ffd23f',2,16,.3);seen('ops')}}}
  for(const n of NETS)n.life-=dt;
  for(const ob of OB)if(ob.grow<1)ob.grow=Math.min(1,(ob.grow||0)+dt*2);
  if(RALLY){RALLY.t-=dt;if(RALLY.t<=0)RALLY=null}
  // inflammation
- R.inf+=Math.min(nS,60)*.015*dt;R.inf-=R.inf*.12*M.infD*dt;R.inf=Math.max(0,R.inf);
+ R.inf+=Math.min(nS,60)*.015*dt;R.inf-=R.inf*.06*M.infD*dt;R.inf=Math.max(0,R.inf);
  if(R.inf>50)seen('fever');if(R.inf>75)harm((R.inf-75)*.08*dt);
  if(R.inf>=100){R.inf=70;harm(10);shake=10;R.warnLv=2;warn={lv:3,t:3.5};sfx('boom')}
  inflWarn();
@@ -742,10 +742,10 @@ function drawHUD(){const o=org();HIT=[];T.fillStyle='rgba(20,12,32,.82)';T.fillR
  const hw=Math.min(90,Math.max(62,Math.round(W*.28)));hbar(3,26,hw,8,P.hp/P.max,P.hp/P.max>.35?'#c2337a':'#d0232f','HEALTH '+Math.ceil(P.hp));
  let cx=3+hw+5;txt(T,'SPARE',cx,26,'#ffb3d4');T.font=F8;cx+=T.measureText('SPARE').width+5;
  if(R.res>4){txt(T,'x'+R.res,cx,26,'#fff','left',FB);cx+=18}else{for(let i=0;i<R.res;i++)circ(T,cx+i*7,30,2.6,'#ff7ab8','#2b1446',1);if(!R.res)txt(T,'0',cx,26,'#ff4a5a','left',FB);cx+=Math.max(1,R.res)*7}
- const chips=[];if(R.inf>50)chips.push(['+15% DMG','#56e39f']);if(surge())chips.push([surge()>1?'RAMPAGE':'FIRED UP','#ffd23f']);if(R.od)chips.push([ODS[R.od][0].split(' ')[0]+' '+Math.ceil(R.odT),'#ff5fcf']);if(P.c3>0)chips.push(['C3B','#ffd23f']);if(R.cell==='plasma')chips.push([R.adaptive?'IGG':'IGM','#a6c6ef']);if(o.gk==='cdiff')chips.push(['FLORA '+E.filter(e=>e.friend&&onS(e)).length,'#eba57f']);if(R.abx>0)chips.push(['ABX '+R.abx,'#fff7b0']);
+ const chips=[];if(R.inf>50)chips.push(['+15% DMG','#56e39f']);if(surge())chips.push([surge()>1?'RAMPAGE':'FIRED UP','#ffd23f']);if(R.od)chips.push([ODS[R.od].split(' ')[0]+' '+Math.ceil(R.odT),'#ff5fcf']);if(P.c3>0)chips.push(['C3B','#ffd23f']);if(R.cell==='plasma')chips.push([R.adaptive?'IGG':'IGM','#a6c6ef']);if(o.gk==='cdiff')chips.push(['FLORA '+E.filter(e=>e.friend&&onS(e)).length,'#eba57f']);if(R.abx>0)chips.push(['ABX '+R.abx,'#fff7b0']);
  let low=px-4,high=px-4;for(const ch of chips){T.font=F8;const w=T.measureText(ch[0]).width+5;if(low-w>=cx){low-=w;txt(T,ch[0],low+2,26,ch[1]);low-=3}else if(high-w>=tx){high-=w;txt(T,ch[0],high+2,15,ch[1]);high-=3}}}
 function calm(){let n=0;for(const e of E)if(!e.friend&&onS(e))n++;return n<4}
-function drawToast(){if(!tick.length||tickT<=0)return;const t='LYMPH NOTES: '+CXK[tick[0]][2],y0=touchMode.on?HUDH+3:H-17;T.font=FB;const w=Math.ceil(T.measureText(t).width)+10,x0=Math.round((W-w)/2);
+function drawToast(){if(!tick.length||tickT<=0)return;const t='LYMPH NOTES: '+CXK[tick[0]][2],y0=touchMode.on?HUDH+(room&&room.bossE&&!room.bossE.dead?16:3):H-17;T.font=FB;const w=Math.ceil(T.measureText(t).width)+10,x0=Math.round((W-w)/2);
  panel(x0,y0,w,14,'rgba(20,12,32,.8)','#5a4280');txt(T,t,W/2,y0+3,'#ffd23f','center',FB)}
 /* a twin stick: a base ring and a see-through puck that slides the way you push, with an arrow past the rim */
 const STICK_R=26,PUCK={move:'70,235,215',aim:'255,90,160'};
@@ -996,7 +996,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow+=dt;mus
  $('share').style.display=S==='title'?'':'none';
  T.save();if(shake>0&&S==='play'&&!counting){if(save.noshake)shake=0;T.translate(Math.round(rnd(-shake,shake)*.4),Math.round(rnd(-shake,shake)*.4));shake=Math.max(0,shake-dt*30)}
  if(S==='title')drawTitle();else if(S==='select')drawSelect();else if(S==='organ')drawOrgan();else if(S==='brief')drawBrief();else if(S==='play'){drawWorld();T.restore();T.save();if(flashT>0&&!save.noflash){T.fillStyle='rgba(255,255,255,'+Math.min(.45,flashT*2)+')';T.fillRect(0,0,W,H)}drawHUD();if(card){drawCard()}else if(!warn)drawToast();drawWarn();drawTouch();if(!(card&&card.hold))drawBanner();if(countT>0){shade(.35);txt(T,String(Math.ceil(countT*2)),W/2,Math.round(H*.45),'#fff','center',F24,'#e2508a')}}else if(S==='upgrade')drawUpgrade();else if(S==='route')drawRoute();else if(S==='pause')drawPause();else if(S==='settings')drawSettings();else if(S==='end')drawEnd();else if(S==='codex')drawCodex();else if(S==='marrow')drawMarrow();else if(S==='howto')drawHow();
- if(S!=='play'&&S!=='pause'&&S!=='settings')drawBanner();if(S!==shownS){shownS=S;shownAt=tNow}T.restore();requestAnimationFrame(frame)}
+ if(S!=='play'&&S!=='pause'&&S!=='settings'&&S!=='upgrade'&&S!=='route')drawBanner();if(S!==shownS){shownS=S;shownAt=tNow}T.restore();requestAnimationFrame(frame)}
 /* canvas pixels per unit (ART.PX) is chosen so each canvas pixel covers a whole number of screen pixels */
 function fit(){const cs=getComputedStyle($('safe')),inset=k=>parseFloat(cs['padding'+k])||0,il=inset('Left'),it=inset('Top'),vw=innerWidth-il-inset('Right'),vh=innerHeight-it-inset('Bottom'),dpr=devicePixelRatio||1;let s=Math.max(1.5,Math.min(vw/300,vh/240));s=Math.floor(s*2)/2;if(vw/s>480)s=vw/480;W=Math.ceil(vw/s);H=Math.ceil(vh/s);SC=s;
  const u=s*dpr,m=Math.max(1,Math.floor(u/2+.05)),px=u/m;if(px!==ART.PX||!TILES.skin){ART.setPx(px);makeTiles()}
